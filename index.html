@@ -1,309 +1,72 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kettlebell Sport - Results Ranks &amp; Records</title>
-
-  <!-- Cookie consent CSS (relative path) -->
-  <link rel="stylesheet" href="./assets/cookie-consent.css">
-
-  <style>
-    * { box-sizing: border-box; margin:0; padding:0; }
-    html,body { height:100%; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #000;
-      color: #fff;
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-    }
-
-    /* Header / Banner */
-    header { position:relative; overflow:hidden; }
-    .banner-wrap { width:100%; display:block; text-align:center; }
-    @media (min-width:1024px) { .banner-wrap { max-width:1400px; margin:0 auto; padding:10px 0; } }
-    .banner { display:block; width:100%; height:260px; object-fit:cover; object-position:center; background-color:#000; margin:0 auto; }
-    @media (max-width:640px) {
-      .banner { width:100%; max-width:420px; height:140px; object-fit:contain; margin:6px auto; }
-      .banner-wrap { padding:6px 0; }
-    }
-
-    .sr-only { position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
-
-    .page-nav { text-align:center; margin: 10px 0 6px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .page-nav a {
-      display:inline-block; padding:8px 14px; border-radius:8px; background:#1877f2; color:#fff; text-decoration:none; font-weight:600;
-      box-shadow:0 6px 18px rgba(0,0,0,0.35); transition:transform .12s ease;
-    }
-    .page-nav a:hover { transform:translateY(-3px); }
-    
-    .england-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: #CE1124;
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-      transition: transform .12s ease;
-    }
-    .england-link:hover { transform: translateY(-3px); }
-    .england-flag {
-      width: 24px;
-      height: 24px;
-      display: inline-block;
-    }
-
-    .container { max-width:1400px; margin:14px auto 28px; padding:0 20px; min-height:0; }
-
-    .controls { background:#333; padding:12px; border-radius:10px; margin-bottom:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .control-group { min-width:200px; flex:1; display:flex; flex-direction:column; gap:6px; }
-    label { font-size:14px; color:#ccc; font-weight:600; }
-    select { padding:10px; border:none; border-radius:6px; background:#444; color:#fff; font-size:15px; }
-    select:focus { outline:2px solid #1877f2; }
-
-    .info-top { color:#ddd; font-size:14px; margin:10px 0 8px; text-align:center; }
-
-    .sheet-frame { background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.45); min-height:420px; height: calc(100vh - 520px); }
-    @media (max-width:780px) { .sheet-frame { height: calc(100vh - 320px); min-height:360px; } }
-
-    #tableHolder { width:100%; height:100%; overflow:auto; padding:8px; background:#fff; color:#111; }
-    .imported-sheet { width:100%; border-collapse:collapse; min-width:680px; }
-    .imported-sheet th, .imported-sheet td { padding:6px 10px; vertical-align:middle; }
-    .imported-sheet thead th { position: sticky; top: 0; z-index: 6; }
-    .imported-sheet th:first-child, .imported-sheet td:first-child { position: -webkit-sticky; position: sticky; left: 0; z-index: 5; box-shadow: 2px 0 6px rgba(0,0,0,0.06); }
-    .imported-sheet thead th:first-child { z-index: 8; }
-
-    .iframe-fallback iframe { width:100%; height:100%; border:0; display:block; }
-
-    /* Submit view */
-    .submit-page { display:none; max-width:1400px; margin: 8px auto 28px; padding: 0 20px; }
-    .submit-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
-    .submit-title { font-size:18px; color:#fff; font-weight:700; }
-    .back-link { display:inline-block; padding:8px 12px; border-radius:8px; background:#333; color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,0.04); }
-    .form-frame { background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.45); padding:0; }
-    .form-frame iframe { width:100%; height: calc(100vh - 220px); min-height:600px; border:0; }
-    @media (max-width:640px) { .form-frame iframe { height: calc(100vh - 160px); min-height:500px; } }
-
-    /* Footer */
-    footer.site-footer { max-width:1400px; margin:18px auto 30px; padding:0 20px; display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; }
-    .socials { display:flex; gap:14px; align-items:center; }
-    .footer-links { display:flex; gap:12px; align-items:center; }
-
-    /* Footer links (facebook blue) */
-    .footer-links a {
-      color:#fff;
-      text-decoration:none;
-      background:#1877f2;
-      padding:8px 12px;
-      border-radius:8px;
-      font-weight:600;
-      box-shadow:0 6px 18px rgba(0,0,0,0.35);
-      transition:transform .12s ease;
-    }
-    .footer-links a:hover { transform:translateY(-3px); }
-
-    .social-btn { display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; text-decoration:none; overflow:hidden; background:#000; box-shadow:0 6px 18px rgba(0,0,0,0.32); transition:transform .12s ease; }
-    .social-icon { display:block; width:100%; height:100%; object-fit:contain; background:transparent; padding:8px; }
-    .social-btn:hover { transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,0.42); }
-
-    @media (max-width:420px) {
-      .controls { padding:10px; }
-      .container { margin:10px auto 22px; padding:0 12px; }
-      .page-nav a { padding:8px 10px; }
-      footer.site-footer { justify-content:center; }
-    }
-
-    /* Force content page anchor colours to site blue where needed */
-    .content-link, .page-content a { color: #1877f2 !important; }
-  </style>
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettlebell Sport Records · Results, ranks and records from every federation</title>
+<meta name="claude:search" content="A kettlebell sport records website: a dark scoreboard-style home page with a featured lift video, browse-by-lift tiles, recently added results and a hall of fame. Visitors search and filter records, open athlete profiles and submit results through a step-by-step form. Kettlebells are drawn as competition bells in weight colours.">
+<meta name="description" content="The home of kettlebell sport results: search records by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
+<meta property="og:title" content="Kettlebell Sport Records · Results, ranks and records from every federation">
+<meta property="og:description" content="The home of kettlebell sport results: search records by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#17191c">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <header>
-    <div class="banner-wrap">
-      <img src="./assets/banner.jpg" alt="Kettlebell Sport – Results Ranks &amp; Records" class="banner">
-    </div>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header" class="site-header"></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">Results · Ranks · Records</span>
+  <h1>Every kettlebell sport record. <em>One place.</em></h1>
+  <p class="lede">Competition and test-set results from every federation and every country, from 10-minute sets to marathons. Find your category, see where you stand, and add your own.</p>
+  <form class="hero-search" action="records.html" role="search">
+    <label class="sr-only" for="hq">Search lifters, clubs and competitions</label>
+    <input type="search" id="hq" name="q" placeholder="Search a lifter, club or competition">
+    <button class="btn btn-gold" type="submit">Search</button>
+  </form>
+  <div class="stats" id="stats"></div>
+</div>
+<div class="hero-bells" aria-hidden="true" id="hero-bells"></div>
+</section>
 
-    <div class="page-nav" aria-hidden="false">
-      <a href="#submit" id="submitNav">Submit a result</a>
-      <a href="england.html" class="england-link" style="background: #CE1124 !important;">
-        England Results
-      </a>
-    </div>
+<section class="section"><div class="wrap">
+  <div class="section-head"><div><h2>Featured lift</h2><p>Every lifter with a video gets an equal turn in the spotlight.</p></div>
+  <a class="btn btn-ghost btn-small" href="records.html?v=1&view=all&sort=new">Browse every video</a></div>
+  <div class="card featured" id="featured"><div class="loading" style="grid-column:1/-1">Loading…</div></div>
+</div></section>
 
-    <div class="sr-only" role="heading" aria-level="1">Kettlebell Sport – Results Ranks &amp; Records</div>
-  </header>
+<section class="section" style="padding-top:0"><div class="wrap">
+  <div class="section-head"><div><h2>Browse by lift</h2><p>Jump straight to the records for your discipline.</p></div></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="chips" id="countries" style="margin-top:1rem" aria-label="Records by country"></div>
+</div></section>
 
-  <main id="mainView" class="container" role="main" aria-hidden="false" style="display: block;">
-    <div class="controls" aria-hidden="false">
-      <div class="control-group">
-        <label for="category">Select Lift / Discipline</label>
-        <select id="category" aria-label="Select Lift / Discipline">
-          <option value="results-videos">Results with Videos</option>
-          <option value="biathlon-male">Biathlon Male</option>
-          <option value="biathlon-female">Biathlon Female</option>
-          <option value="jerks10-male">Jerks 10' Male</option>
-          <option value="jerks10-female">Jerks 10' Female</option>
-          <option value="snatch10-male">Snatch 10' Male</option>
-          <option value="snatch10-female">Snatch 10' Female</option>
-          <option value="lc10-male">LC 10' Male</option>
-          <option value="lc10-female">LC 10' Female</option>
-          <option value="oalc10">OALC 10'</option>
-          <option value="oaj10">OAJ 10'</option>
-          <option value="snatch12-male">Snatch 12' Male</option>
-          <option value="snatch12-female">Snatch 12' Female</option>
-          <option value="marathon-male">Marathon Male</option>
-          <option value="marathon-female">Marathon Female</option>
-          <option value="pentathlon-male">Pentathlon Male</option>
-          <option value="pentathlon-female">Pentathlon Female</option>
-          <option value="double-pentathlon">Double Pentathlon</option>
-          <option value="ikmf-games">IKMF Games</option>
-          <option value="5min">5'</option>
-        </select>
-      </div>
-    </div>
+<section class="section" style="padding-top:0"><div class="wrap">
+  <div class="section-head"><div><h2>Just added</h2><p>The latest results sent in by lifters and coaches.</p></div>
+  <a class="btn btn-ghost btn-small" href="records.html?view=all&sort=new">See all</a></div>
+  <div class="recent" id="recent"></div>
+</div></section>
 
-    <p class="info-top">Tip: Press <strong>Ctrl+F</strong> (Cmd+F on Mac) while focused in the table to search quickly.</p>
+<section class="section" style="padding-top:0"><div class="wrap">
+  <div class="section-head"><div><h2>Hall of Fame</h2><p>Lifters who have achieved a rank or set a world record. Achieved one? Send us your certificate.</p></div>
+  <a class="btn btn-ghost btn-small" href="athletes.html">See the Hall of Fame</a></div>
+  <div class="hof" id="hall"></div>
+</div></section>
 
-    <div id="sheetFrameWrap" class="sheet-frame" aria-live="polite">
-      <div id="tableHolder" style="display:none;"></div>
-      <div id="iframeFallback" class="iframe-fallback" style="display: block; height: 100%;"></div>
-    </div>
-  </main>
-
-  <section id="submitView" class="submit-page" aria-hidden="true" style="display: none;">
-    <div class="submit-header">
-      <div class="submit-title">Submit a result</div>
-      <div><a href="index.html" class="back-link" id="backToMain">← Back to results</a></div>
-    </div>
-
-    <div class="form-frame" aria-live="polite">
-      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeRfJFJeB2yPOIOzNqLDZ0vvEBaWPx0mIiYxHtg_reVrGLiVg/viewform?embedded=true" title="Submit a result form" loading="lazy" referrerpolicy="no-referrer-when-downgrade">Loading…</iframe>
-    </div>
-  </section>
-
-  <footer class="site-footer" role="contentinfo" aria-label="Footer">
-    <div class="socials">
-      <a class="social-btn" href="https://www.facebook.com/groups/kbsportresults" target="_blank" rel="noopener noreferrer" aria-label="Facebook group">
-        <img src="./assets/fb-icon.webp" alt="Facebook" class="social-icon" onerror="this.style.display='none'">
-      </a>
-      <a class="social-btn" href="https://www.instagram.com/kettlebell_sport_records" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile">
-        <img src="./assets/ig-icon.webp" alt="Instagram" class="social-icon" onerror="this.style.display='none'">
-      </a>
-    </div>
-
-    <div class="footer-links">
-      <a href="about.html">About</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="contact.html">Contact</a>
-    </div>
-  </footer>
-
-  <script src="./assets/cookie-consent.js" defer></script>
-
-  <script>
-    (function () {
-      // Map of sheet keys -> gid (same as your published sheet gids)
-      const sheets = {
-        'results-videos': '1485004818',
-        'biathlon-male': '93885002',
-        'biathlon-female': '152053352',
-        'jerks10-male': '726455571',
-        'jerks10-female': '635122239',
-        'snatch10-male': '2146152642',
-        'snatch10-female': '960654845',
-        'lc10-male': '2094974882',
-        'lc10-female': '410226466',
-        'oalc10': '2145491288',
-        'oaj10': '479950777',
-        'snatch12-male': '321570812',
-        'snatch12-female': '177574292',
-        'marathon-male': '1504962327',
-        'marathon-female': '867269512',
-        'pentathlon-male': '1333859027',
-        'pentathlon-female': '225439885',
-        'double-pentathlon': '1957404170',
-        'ikmf-games': '893865195',
-        '5min': '1352852438'
-      };
-
-      // Published base
-      const basePubHtml = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3IpckvYxUsOYfT_smcIWSNTK4OWHbGtwSUGoWXhWnLntwPuIt81PAdGLvnLdYiasjgtMhd0Rd-Pzm/pubhtml';
-
-      // DOM refs
-      const categoryEl = document.getElementById('category');
-      const tableHolder = document.getElementById('tableHolder');
-      const iframeFallback = document.getElementById('iframeFallback');
-      const mainView = document.getElementById('mainView');
-      const submitView = document.getElementById('submitView');
-      const submitNav = document.getElementById('submitNav');
-      const backToMain = document.getElementById('backToMain');
-
-      function showIframeFallback(gid) {
-        tableHolder.style.display = 'none';
-        iframeFallback.style.display = 'block';
-        iframeFallback.innerHTML = '';
-        const iframe = document.createElement('iframe');
-        iframe.src = `${basePubHtml}?gid=${encodeURIComponent(gid)}&single=true&widget=true&headers=false`;
-        iframe.title = 'Kettlebell results (embedded sheet)';
-        iframe.style.width = '100%';
-        iframe.style.height = '100%';
-        iframe.setAttribute('loading', 'lazy');
-        iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-        iframeFallback.appendChild(iframe);
-      }
-
-      function showView(view) {
-        if (view === 'submit') {
-          mainView.style.display = 'none';
-          submitView.style.display = 'block';
-          submitView.setAttribute('aria-hidden', 'false');
-          mainView.setAttribute('aria-hidden', 'true');
-          history.replaceState({view:'submit'}, '', '#submit');
-        } else {
-          submitView.style.display = 'none';
-          mainView.style.display = 'block';
-          submitView.setAttribute('aria-hidden', 'true');
-          mainView.setAttribute('aria-hidden', 'false');
-          history.replaceState({view:'main'}, '', window.location.pathname);
-        }
-      }
-
-      categoryEl.addEventListener('change', () => {
-        const gid = sheets[categoryEl.value];
-        if (gid) showIframeFallback(gid);
-      });
-
-      submitNav.addEventListener('click', (e) => {
-        e.preventDefault();
-        showView('submit');
-      });
-      backToMain.addEventListener('click', (e) => {
-        e.preventDefault();
-        showView('main');
-      });
-
-      window.addEventListener('popstate', (e) => {
-        const state = e.state;
-        if (state && state.view === 'submit') showView('submit');
-        else showView('main');
-      });
-
-      (function init() {
-        const hash = (window.location.hash || '').toLowerCase();
-        const initialGid = sheets[categoryEl.value];
-        if (hash === '#submit') {
-          showView('submit');
-        } else {
-          showView('main');
-        }
-        if (initialGid) showIframeFallback(initialGid);
-      })();
-
-    })();
-  </script>
-
-</body></html>
+<section class="band"><div class="wrap">
+  <div><h2>Lifted something you’re proud of?</h2>
+  <p>Add it to the records in a couple of minutes: competition or test set, any federation, any weight. Add a video and you could be the featured lift.</p></div>
+  <a class="btn btn-dark" href="submit.html">Submit a result</a>
+</div></section>
+</main>
+<footer id="site-footer" class="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/home.js"></script>
+<script>document.getElementById('hero-bells').innerHTML=[8,12,16,24,32].map(function(k){return KBR.kb(k)}).join('')</script>
+</body>
+</html>
