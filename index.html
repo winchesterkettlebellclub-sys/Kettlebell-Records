@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kettlebell Sport Records · Results, ranks and records from every federation</title>
 <meta name="claude:search" content="A kettlebell sport records website: a dark scoreboard-style home page with a featured lift video, browse-by-lift tiles, recently added results and a hall of fame. Visitors search and filter records, open athlete profiles and submit results through a step-by-step form. Kettlebells are drawn as competition bells in weight colours.">
-<meta name="description" content="The home of kettlebell sport results: search records by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
+<meta name="description" content="The home of kettlebell sport results: search results by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
 <meta property="og:title" content="Kettlebell Sport Records · Results, ranks and records from every federation">
-<meta property="og:description" content="The home of kettlebell sport results: search records by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
+<meta property="og:description" content="The home of kettlebell sport results: search results by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612132214">
+<link rel="stylesheet" href="assets/css/style.css?v=202612132249">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,7 +21,7 @@
 <main id="main">
 <section class="hero"><div class="wrap">
   <span class="eyebrow">Results · Ranks · Records</span>
-  <h1>Every kettlebell sport record. <em>One place.</em></h1>
+  <h1>Every kettlebell sport result. <em>One place.</em></h1>
   <p class="lede">Competition and test-set results from every federation and every country, from 10-minute sets to marathons. Find your category, see where you stand, and add your own.</p>
   <form class="hero-search" action="records.html" role="search">
     <label class="sr-only" for="hq">Search lifters, clubs and competitions</label>
@@ -35,19 +35,19 @@
 
 <section class="section"><div class="wrap">
   <div class="section-head"><div><h2>Featured lift</h2><p>Every lifter with a video gets an equal turn in the spotlight.</p></div>
-  <a class="btn btn-ghost btn-small" href="records.html?v=1&view=all&sort=new">Browse every video</a></div>
+  <a class="btn btn-ghost btn-small" href="records.html?v=1&sort=new">Browse every video</a></div>
   <div class="card featured" id="featured"><div class="loading" style="grid-column:1/-1">Loading…</div></div>
 </div></section>
 
 <section class="section" style="padding-top:0"><div class="wrap">
-  <div class="section-head"><div><h2>Browse by lift</h2><p>Jump straight to the records for your discipline.</p></div></div>
+  <div class="section-head"><div><h2>Browse by lift</h2><p>Jump straight to the results for your discipline.</p></div></div>
   <div class="tiles" id="tiles"></div>
-  <div class="chips" id="countries" style="margin-top:1rem" aria-label="Records by country"></div>
+  <div class="chips" id="countries" style="margin-top:1rem" aria-label="Results by country"></div>
 </div></section>
 
 <section class="section" style="padding-top:0"><div class="wrap">
   <div class="section-head"><div><h2>Just added</h2><p>The latest results sent in by lifters and coaches.</p></div>
-  <a class="btn btn-ghost btn-small" href="records.html?view=all&sort=new">See all</a></div>
+  <a class="btn btn-ghost btn-small" href="records.html?sort=new">See all</a></div>
   <div class="recent" id="recent"></div>
 </div></section>
 
@@ -59,14 +59,14 @@
 
 <section class="band"><div class="wrap">
   <div><h2>Lifted something you’re proud of?</h2>
-  <p>Add it to the records in a couple of minutes: competition or test set, any federation, any weight. Add a video and you could be the featured lift.</p></div>
+  <p>Add it to the results in a couple of minutes: competition or test set, any federation, any weight. Add a video and you could be the featured lift.</p></div>
   <a class="btn btn-dark" href="submit.html">Submit a result</a>
 </div></section>
 </main>
 <footer id="site-footer" class="site-footer"></footer>
-<script src="assets/js/config.js?v=202612132214"></script>
-<script src="assets/js/common.js?v=202612132214"></script>
-<script src="assets/js/home.js?v=202612132214"></script>
+<script src="assets/js/config.js?v=202612132249"></script>
+<script src="assets/js/common.js?v=202612132249"></script>
+<script src="assets/js/home.js?v=202612132249"></script>
 <script>document.getElementById('hero-bells').innerHTML=[8,12,16,24,32].map(function(k){return KBR.kb(k)}).join('')</script>
 </body>
 </html>
