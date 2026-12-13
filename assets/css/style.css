@@ -379,3 +379,9 @@ a.chip { text-decoration: none; }
 .cert img { border-radius: 6px; aspect-ratio: 3/4; object-fit: cover; object-position: top; width: 100%; }
 .pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
 .nav .btn[aria-current="page"] { background: var(--gold); color: #17191c; box-shadow: none; border-radius: 8px; }
+/* inside another site (records.html?embed=1): no site header above the filters */
+body.embed .filters { top: 12px; max-height: calc(100vh - 24px); }
+body.embed .section { padding-block: 1rem; }
+/* theme=eka: English Kettlebell Association navy in place of iron */
+body.theme-eka { --iron: #0c3b5e; --iron-2: #082a44; }
+@media (prefers-color-scheme: dark) { body.theme-eka { --chalk: #0f1a24; --surface: #152431; } }
