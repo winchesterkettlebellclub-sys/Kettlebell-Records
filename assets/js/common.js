@@ -141,6 +141,7 @@
     if (r.video) tags.push('<span class="tag tag-dark">▶ Video</span>');
     if (r.rat) tags.push('<span class="tag tag-green">✓ Ratified</span>');
     if (KBR.isTest(r)) tags.push('<span class="tag">Test set</span>');
+    if (r.from) tags.push('<span class="tag">From ' + (r.fromlift === 'MAR' ? 'marathlon' : 'biathlon') + '</span>');
     if (r.flags) tags.push('<span class="tag tag-warn">Check</span>');
     var sub = opts.sub || [KBR.nation(r.nat), KBR.where(r)].filter(Boolean).join(' · ');
     var cat = opts.cat !== false ? [KBR.liftLabel(r), KBR.gLabel(r.g, true), KBR.bwClass(r), r.agl !== 'Open' ? r.agl : ''].filter(Boolean).join(' · ') : '';
@@ -220,7 +221,7 @@
       pos === 1 && peers.length > 1 ? '<span class="tag tag-gold">★ Best in the world in category</span>' :
       pos ? '<span class="tag">' + ordinal(pos) + ' of ' + peers.length + ' worldwide in category</span>' : '';
 
-    var others = (D.byName[r.name.toLowerCase()] || []).filter(function (x) { return x !== r; })
+    var others = (D.byName[r.name.toLowerCase()] || []).filter(function (x) { return x !== r && !x.from; })
       .sort(function (a, b) { return (b.year || 0) - (a.year || 0); }).slice(0, 6);
     var href = athleteHref(r.name);
     drawer.innerHTML =
@@ -231,13 +232,14 @@
       '<h2><a href="' + href + '">' + esc(r.name) + '</a></h2>' +
       '<div class="feat-score" style="margin-top:.6rem">' + KBR.kb(r.kb, 'kb-lg') + '<div><span class="big num">' + KBR.fmt(r.score) + '</span> <span class="unit">' + KBR.unit(r) + '</span></div></div></div>' +
       '<div class="tags">' + standing + (r.rank ? '<span class="tag tag-gold">' + esc(r.rank) + '</span>' : '') + (r.rat ? '<span class="tag tag-green">✓ Ratified</span>' : '') + (KBR.isTest(r) ? '<span class="tag">Test set</span>' : '') + '</div>' +
+      KBR.partsHTML(r) +
       (r.flags ? '<div class="warn"><strong>This result needs checking</strong>' + r.flags.map(function (x) { return esc(x[1]); }).join('<br>') + '</div>' : '') +
       (r.over_ikmf_rpm ? '<p class="small muted">Faster than the IKMF maximum average of ' + r.over_ikmf_rpm + ' reps a minute, so some reps would not count under IKMF marathon rules.</p>' : '') +
       '<dl class="facts">' + facts.join('') + '</dl>' +
       KBR.missingHTML(r) +
       '<div class="share-row"><button type="button" class="btn btn-dark btn-small" data-copy>Copy link</button>' +
       '<a class="btn btn-ghost btn-small" href="' + href + '">All results for ' + esc(r.name.split(' ')[0]) + '</a>' +
-      '<a class="btn btn-ghost btn-small" href="submit.html?fix=' + r.id + '">Report a correction</a></div>' +
+      '<a class="btn btn-ghost btn-small" href="submit.html?fix=' + (r.from || r.id) + '">Report a correction</a></div>' +
       (others.length ? '<div class="others"><h3>More from ' + esc(r.name) + '</h3><div class="rlist">' + others.map(function (o) {
         return '<button type="button" class="rrow" data-id="' + o.id + '">' + KBR.kb(o.kb, 'kb-sm') + '<span class="who"><strong>' + esc(KBR.liftLabel(o)) + '</strong><small>' + esc(KBR.where(o)) + '</small></span><span class="score"><b>' + KBR.fmt(o.score) + '</b><span>' + KBR.unit(o) + '</span></span></button>';
       }).join('') + '</div></div>' : '') +
@@ -266,6 +268,17 @@
     ['table', 'Link to the official results table', function (r) { return !r.table && !KBR.isTest(r); }, 'url', 'https://…'],
     ['fed', 'Federation rules', function (r) { return !r.fed; }, 'text', 'e.g. IKMF, IUKL, WKSF']
   ];
+  // A biathlon's jerk and snatch halves also count as results of their own
+  KBR.partsHTML = function (r) {
+    var D = KBR.data, LN = { BI: 'biathlon', SBI: 'single bell biathlon', MAR: 'marathlon' };
+    if (r.from && D.byId[r.from]) {
+      var b = D.byId[r.from];
+      return '<p class="small" style="margin:0">The ' + (KBR.family(r) === 'Snatch' ? 'snatch' : 'jerk') + ' half of a ' + LN[r.fromlift] + ' (' + KBR.fmt(b.score) + ' points), counted as a ' + esc(KBR.liftLabel(r)) + ' result too. <button type="button" class="linkish" data-id="' + b.id + '">See the ' + LN[r.fromlift] + '</button></p>';
+    }
+    var parts = D.results.filter(function (x) { return x.from === r.id || x.alsoin === r.id; });
+    if (!parts.length) return '';
+    return '<p class="small" style="margin:0">Also counts as ' + parts.map(function (x) { return '<button type="button" class="linkish" data-id="' + x.id + '">' + esc(KBR.liftLabel(x)) + ': ' + KBR.fmt(x.score) + ' reps</button>'; }).join(' and ') + '.</p>';
+  };
   KBR.missingFor = function (r) { return MISSING.filter(function (m) { return m[2](r); }); };
   KBR.missingHTML = function (r) {
     var miss = KBR.missingFor(r);
@@ -297,7 +310,7 @@
         if (fields.video && !/^https?:\/\/\S+\.\S+/.test(fields.video)) { err.textContent = 'The video link should start with https://'; return; }
         if (!CFG.scriptUrl) { err.innerHTML = 'Sending isn’t switched on yet. Please post it in our <a href="' + CFG.facebook + '" target="_blank" rel="noopener">Facebook group</a> for now.'; return; }
         var btn = this; btn.disabled = true; btn.textContent = 'Sending…';
-        fetch(CFG.scriptUrl, { method: 'POST', body: JSON.stringify({ type: 'info', id: r.id, row: r.row, name: r.name, lift: KBR.liftLabel(r) + (r.kb ? ' ' + KBR.bellsLabel(r) : ''), score: r.score, fields: fields, note: f.note || '', who: f.who || '', email: f.email || '', website: f.website || '' }) })
+        fetch(CFG.scriptUrl, { method: 'POST', body: JSON.stringify({ type: 'info', id: r.from || r.id, row: r.row, name: r.name, lift: KBR.liftLabel(r) + (r.kb ? ' ' + KBR.bellsLabel(r) : ''), score: r.score, fields: fields, note: f.note || '', who: f.who || '', email: f.email || '', website: f.website || '' }) })
           .then(function (x) { return x.json(); })
           .then(function (res) { if (!res.ok) throw new Error(res.error); wrap.innerHTML = '<strong>Thanks! A volunteer will add it soon.</strong>'; })
           .catch(function (e) { btn.disabled = false; btn.textContent = 'Send'; err.textContent = 'Sorry, that didn’t send. Please try again.'; });

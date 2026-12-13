@@ -33,7 +33,8 @@
     var lede = document.querySelector('.page-head p');
     if (!res.length && !a) { root.innerHTML = '<div class="card empty"><h3>No results for “' + esc(nm) + '” yet</h3><p class="muted"><a href="records.html?q=' + encodeURIComponent(nm) + '">Search the records</a> or <a href="submit.html">submit a result</a>.</p></div>'; return; }
     var nat = (res.find(function (r) { return r.nat; }) || a || {}).nat, club = (res.find(function (r) { return r.club; }) || a || {}).club;
-    if (lede) lede.textContent = [K.nation(nat), club, res.length + ' result' + (res.length === 1 ? '' : 's')].filter(Boolean).join(' · ');
+    var nOwn = res.filter(function (r) { return !r.from; }).length;
+    if (lede) lede.textContent = [K.nation(nat), club, nOwn + ' result' + (nOwn === 1 ? '' : 's')].filter(Boolean).join(' · ');
 
     // personal bests: best per lift + time + kettlebell
     var best = {};
@@ -59,7 +60,8 @@
     if (pbs.length) html += '<h2 style="margin-top:2rem">Personal bests</h2><div class="pb-grid">' + pbs.map(function (r) {
       return '<button type="button" class="card mini" data-id="' + r.id + '">' + K.kb(r.kb) + '<div><strong>' + esc(K.liftLabel(r)) + '</strong><small>' + esc([K.bellsLabel(r), r.year].filter(Boolean).join(' · ')) + '</small></div><b class="num">' + K.fmt(r.score) + '</b></button>';
     }).join('') + '</div>';
-    if (res.length) html += '<h2 style="margin-top:2rem">Every result</h2><div class="rlist">' + res.sort(function (x, y) { return (y.year || 0) - (x.year || 0); }).map(function (r) { return K.rowHTML(r, null, { title: K.liftLabel(r), sub: [K.bellsLabel(r), K.where(r)].filter(Boolean).join(' · '), cat: false }); }).join('') + '</div>';
+    var own = res.filter(function (r) { return !r.from; });
+    if (own.length) html += '<h2 style="margin-top:2rem">Every result</h2><div class="rlist">' + own.sort(function (x, y) { return (y.year || 0) - (x.year || 0); }).map(function (r) { return K.rowHTML(r, null, { title: K.liftLabel(r), sub: [K.bellsLabel(r), K.where(r)].filter(Boolean).join(' · '), cat: false }); }).join('') + '</div>';
     root.innerHTML = html;
   }
 })();

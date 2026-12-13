@@ -215,6 +215,7 @@ def build_result(row, idx, pent, rownum):
         dur = None
         if code == "MAR":
             jr, sr, kb = num(g("mj_reps")), num(g("ms_reps")), kb or num(g("mj_kb"))
+            if num(g("ms_kb")): r["kb2"] = clean_num(num(g("ms_kb")))
             r["parts"] = {"Jerk 30'": clean_num(jr), "Snatch 30'": clean_num(sr)}
         else:
             jr, sr = num(g("jerk")), num(g("snatch"))
@@ -387,8 +388,33 @@ def merge_into(base, other):
         if not base.get("yt") and other.get("yt"): base["yt"] = other["yt"]
     if other.get("rat"): base["rat"] = 1
     if other.get("checked"): base["checked"] = 1; base.pop("flags", None)
+    if other.get("from") and not base.get("from"): base["alsoin"] = other["from"]   # also the snatch/jerk half of a biathlon
     base.setdefault("alias", []).extend([other["id"]] + other.get("alias", []))
     base.setdefault("dup_rows", []).append(other["row"])
+
+PART_KEEP = ["g", "name", "nat", "club", "coach", "comp", "year", "set", "fed", "rules", "bw", "bwop", "age", "ag", "agl", "agb",
+             "rat", "ratby", "dope", "video", "yt", "table", "added", "row", "flags", "checked", "info"]
+
+def biathlon_parts(r):
+    """The jerk half and the snatch half of a biathlon or marathlon, as results of their own."""
+    if r["lift"] not in ("BI", "SBI", "MAR") or not r.get("parts"): return []
+    vals = list(r["parts"].values())
+    if len(vals) != 2 or any(v is None or v <= 0 for v in vals): return []
+    jerk_lift = {"BI": "J", "SBI": "OAJ", "MAR": "J"}[r["lift"]]
+    dur = 30 if r["lift"] == "MAR" else 10
+    out = []
+    for code, reps, kb, suffix in ((jerk_lift, vals[0], r.get("kb"), "j"), ("SN", vals[1], r.get("kb2") or r.get("kb"), "s")):
+        p = {k: r[k] for k in PART_KEEP if k in r}
+        p.update({"lift": code, "dur": dur, "score": reps, "unit": "reps", "id": r["id"][:7] + suffix, "from": r["id"],
+                  "fromlift": r["lift"]})
+        if code in ("SN", "OAJ"): p["hc"] = "One hand change"
+        if kb:
+            p["kb"] = kb
+            coef = ikmf_coef(kb)
+            if coef: p["ikmf"] = round(reps * coef, 1)
+        p["rpm"] = round(reps / dur, 1)
+        out.append(p)
+    return out
 
 def build_results(rows):
     """Turn rows into results, and merge duplicates: the same lifter, lift, time, kettlebell and score
@@ -400,6 +426,9 @@ def build_results(rows):
         if not row or not any(v not in (None, "") for v in row): continue
         r = build_result(row, idx, pent, n)
         if r: built.append(r)
+    # A biathlon is a 10' jerk set plus a 10' snatch set (a marathlon: 30' each), so each half also counts
+    # as a result of its own: the 10' snatch records include the snatch from every biathlon, and so on.
+    built += [part for r in built for part in biathlon_parts(r)]
     # unique ids (two rows typed at the same second)
     used = set()
     for r in built:
@@ -412,13 +441,13 @@ def build_results(rows):
         groups.setdefault((name_key(r["name"]), r["lift"], r.get("dur"), r.get("kb"), r["score"]), []).append(r)
     out, report = [], []
     for g in groups.values():
-        g.sort(key=lambda r: -len(json.dumps(r)))           # fullest entry first
+        g.sort(key=lambda r: (1 if r.get("from") else 0, -len(json.dumps(r))))   # a lifter's own entry, then the fullest
         kept = []
         for r in g:
             twin = next((k for k in kept if k.get("year") == r.get("year") or not k.get("year") or not r.get("year")), None)
             if twin:
                 merge_into(twin, r)
-                report.append((twin["row"], r["row"], r["name"], LIFT_NAMES.get(r["lift"], r["lift"]), r.get("dur"), r.get("kb"), r["score"]))
+                if not r.get("from") and not twin.get("from"): report.append((twin["row"], r["row"], r["name"], LIFT_NAMES.get(r["lift"], r["lift"]), r.get("dur"), r.get("kb"), r["score"]))
             else: kept.append(r)
         out.extend(kept)
     out.sort(key=lambda r: r["row"])

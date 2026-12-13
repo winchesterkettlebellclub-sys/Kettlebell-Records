@@ -4,7 +4,8 @@
   var K = window.KBR, esc = K.esc;
 
   K.load().then(function (D) {
-    var trusted = D.results.filter(K.trusted);
+    // a biathlon's jerk and snatch halves aren't separate results here
+    var trusted = D.results.filter(function (r) { return K.trusted(r) && !r.from; });
     stats(D);
     tiles(trusted);
     featured(trusted);
@@ -17,9 +18,10 @@
 
   function stats(D) {
     var names = {}, nats = {}, vids = 0;
-    D.results.forEach(function (r) { names[r.name.toLowerCase()] = 1; if (r.nat) nats[r.nat.replace(/^UK - .*/, 'UK')] = 1; if (r.video) vids++; });
+    var own = D.results.filter(function (r) { return !r.from; });
+    own.forEach(function (r) { names[r.name.toLowerCase()] = 1; if (r.nat) nats[r.nat.replace(/^UK - .*/, 'UK')] = 1; if (r.video) vids++; });
     var el = document.getElementById('stats');
-    el.innerHTML = [[D.results.length, 'results'], [Object.keys(names).length, 'lifters'], [Object.keys(nats).length, 'countries'], [vids, 'videos']]
+    el.innerHTML = [[own.length, 'results'], [Object.keys(names).length, 'lifters'], [Object.keys(nats).length, 'countries'], [vids, 'videos']]
       .map(function (s) { return '<div class="stat"><b class="num">' + s[0].toLocaleString('en-GB') + '</b><span>' + s[1] + '</span></div>'; }).join('');
   }
 
