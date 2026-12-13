@@ -113,14 +113,20 @@
   var IKMF = { 8: 1, 10: 1.3, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.2, 26: 4.74, 28: 5.32, 30: 5.95,
     32: 6.62, 34: 7.33, 36: 8.1, 38: 8.91, 40: 9.78, 42: 10.5682, 44: 11.4626, 46: 12.3942, 48: 13.363 };
   KBR.ikmfCoef = function (kg) { return IKMF[kg] || (kg && kg < 8 ? kg / 8 : null); };
-  /* What the leaderboard ranks by: IKMF points, so heavier kettlebells count for more
-     (100 reps on 32kg = 662 points beats 110 on 16kg = 261). Biathlon points are weighted the same way;
-     pentathlon points already allow for the kettlebell. */
+  /* What the results list ranks by: IKMF points (reps × the IKMF coefficient for the kettlebell), so heavier
+     kettlebells count for more. Two-bell lifts count both bells. A biathlon adds its two halves (the jerks,
+     both bells for a double-bell biathlon, plus the snatches). Pentathlon points already allow for the kettlebell. */
+  var TWO = { LC: 1, J: 1, DSN: 1, DHS: 1, LCPP: 1, DSPP: 1 };
   KBR.rankValue = function (r) {
-    if (r.lift === 'PEN' || r.lift === 'DPEN') return r.score;
-    if (r.ikmf) return r.ikmf;
-    var c = KBR.ikmfCoef(r.kb);
-    return c ? Math.round(r.score * c * 10) / 10 : r.score;
+    if (r._rv != null) return r._rv;
+    var c = KBR.ikmfCoef(r.kb), v = r.score;
+    if (r.lift === 'PEN' || r.lift === 'DPEN' || !c) v = r.score;
+    else if (r.lift === 'BI' || r.lift === 'SBI' || r.lift === 'MAR') {
+      var bells = r.lift === 'SBI' ? 1 : 2, p = r.parts ? Object.keys(r.parts).map(function (k) { return r.parts[k]; }) : [];
+      if (p.length === 2 && p[0] != null && p[1] != null) v = p[0] * c * bells + p[1] * (KBR.ikmfCoef(r.kb2) || c);
+      else v = r.score * c * 2;   // biathlon points are jerks + snatches ÷ 2, so ×2 gives jerks + snatches
+    } else v = r.score * c * (TWO[r.lift] ? 2 : 1);
+    return (r._rv = Math.round(v * 10) / 10);
   };
   KBR.unverified = function (r) { return KBR.isTest(r) && !r.video; };
   KBR.trusted = function (r) { return !r.flags && !KBR.unverified(r); };
@@ -151,6 +157,7 @@
   KBR.rowHTML = function (r, pos, opts) {
     opts = opts || {};
     var tags = [];
+    if (opts.record) tags.push('<span class="tag tag-gold">★ Category best</span>');
     if (r.rank) tags.push('<span class="tag tag-gold">' + esc(r.rank) + '</span>');
     if (r.video) tags.push('<span class="tag tag-dark">▶ Video</span>');
     if (r.rat) tags.push('<span class="tag tag-green">✓ Ratified</span>');
@@ -232,7 +239,7 @@
     var cat = KBR.catKey(r), peers = D.results.filter(function (x) { return KBR.catKey(x) === cat && KBR.trusted(x); }).sort(function (a, b) { return b.score - a.score; });
     var pos = peers.indexOf(r) + 1;
     var standing = KBR.unverified(r) ? '<span class="tag">Not ranked: test set without video</span>' :
-      pos === 1 && peers.length > 1 ? '<span class="tag tag-gold">★ Best in the world in category</span>' :
+      pos === 1 && peers.length > 1 ? '<span class="tag tag-gold">★ Best in category (all countries)</span>' :
       pos ? '<span class="tag">' + ordinal(pos) + ' of ' + peers.length + ' worldwide in category</span>' : '';
 
     var others = (D.byName[r.name.toLowerCase()] || []).filter(function (x) { return x !== r && !x.from; })
@@ -342,7 +349,7 @@
   });
 
   /* ---------------- header and footer ---------------- */
-  var PAGES = [['records.html', 'Records'], ['athletes.html', 'Hall of Fame'], ['about.html', 'About']];
+  var PAGES = [['records.html', 'Results'], ['athletes.html', 'Hall of Fame'], ['about.html', 'About']];
   function header() {
     var here = location.pathname.split('/').pop() || 'index.html';
     var h = document.getElementById('site-header');
@@ -364,7 +371,7 @@
     f.className = 'site-footer';
     f.innerHTML = '<div class="wrap"><div><h3>Kettlebell Sport Records</h3><p>An independent, volunteer-run home for kettlebell sport results from every federation and every country: competition and test sets, from the 10-minute classics to marathons.</p>' +
       '<p class="small">Results are submitted by lifters and coaches and checked by volunteers. Spotted a mistake? Use “Report a correction” on any result.</p></div>' +
-      '<div><h3>Explore</h3><ul><li><a href="records.html">Record finder</a></li><li><a href="records.html?nat=UK%20-%20England">England records</a></li><li><a href="athletes.html">Hall of Fame</a></li><li><a href="submit.html">Submit a result</a></li></ul></div>' +
+      '<div><h3>Explore</h3><ul><li><a href="records.html">Find results</a></li><li><a href="records.html?nat=UK%20-%20England">England results</a></li><li><a href="athletes.html">Hall of Fame</a></li><li><a href="submit.html">Submit a result</a></li></ul></div>' +
       '<div><h3>Follow</h3><ul><li><a href="' + CFG.facebook + '" rel="noopener">Facebook group</a></li><li><a href="' + CFG.instagram + '" rel="noopener">Instagram</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul></div></div>';
   }
   KBR.loadingHTML = function (msg) { return '<div class="loading">' + KBR.kb(16) + (msg || 'Loading results…') + '</div>'; };

@@ -421,7 +421,7 @@
     var held = res.status === 'held';
     if (res.status === 'duplicate') {
       root.innerHTML = '<div class="card done-box">' + K.kb(n(F.kb) || 16) + '<h2>We already have this one</h2>' +
-        '<p class="muted" style="max-width:52ch">This result is already in the records, so it hasn’t been added twice.' + (res.added_info ? ' The new details you gave us (like a video or club) have gone to a volunteer to add.' : '') + '</p>' +
+        '<p class="muted" style="max-width:52ch">This result is already on the site, so it hasn’t been added twice.' + (res.added_info ? ' The new details you gave us (like a video or club) have gone to a volunteer to add.' : '') + '</p>' +
         '<div class="share-row" style="justify-content:center"><button type="button" class="btn btn-gold" data-again>Submit another result</button><a class="btn btn-ghost" href="records.html">Back to the records</a></div></div>';
       return;
     }

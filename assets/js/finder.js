@@ -5,7 +5,7 @@
   var root = document.getElementById('finder');
   if (!root) return;
 
-  var KEYS = ['d', 'lift', 'dur', 'g', 'kb', 'bw', 'ag', 'agl', 'nat', 'set', 'fed', 'v', 'rat', 'flag', 'ut', 'q', 'view', 'sort', 'each'];
+  var KEYS = ['d', 'lift', 'bells', 'dur', 'g', 'kb', 'bw', 'ag', 'agl', 'nat', 'set', 'fed', 'v', 'rat', 'rec', 'flag', 'ut', 'q', 'sort', 'each'];
   var S = {}, shown = 50, D;
   var locked = (K.qs('lock') || '').split(',').filter(Boolean);
 
@@ -13,13 +13,13 @@
     var p = new URLSearchParams(location.search);
     S = {}; KEYS.forEach(function (k) { var v = p.get(k); if (v != null && v !== '') S[k] = v; });
     // The leaderboard ranks by IKMF points. Only the home page's "latest" links ask for newest first.
-    S.view = S.view || 'records'; S.sort = S.sort === 'new' ? 'new' : 'score';
+    S.sort = S.sort === 'new' ? 'new' : 'score';
   }
   function writeState() {
     var p = new URLSearchParams(location.search);
     KEYS.forEach(function (k) {
       var v = S[k];
-      if (v == null || v === '' || (k === 'view' && v === 'records') || (k === 'sort' && v === 'score')) p.delete(k); else p.set(k, v);
+      if (v == null || v === '' || (k === 'sort' && v === 'score')) p.delete(k); else p.set(k, v);
     });
     p.delete('r');
     history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
@@ -42,7 +42,10 @@
     if (S.fed && skip !== 'fed' && r.fed !== S.fed) return false;
     if (S.v && !r.video) return false;
     if (S.rat && !r.rat) return false;
-    if (!S.flag && r.flags && S.view === 'records') return false;
+    if (!S.flag && r.flags) return false;
+    // a biathlon's jerk and snatch halves show only when looking at jerk or snatch, not beside the biathlon itself
+    if (r.from && skip !== 'd' && S.d !== 'Jerk' && S.d !== 'Snatch') return false;
+    if (S.bells && skip !== 'bells' && String((K.LIFT[r.lift] || [])[2]) !== S.bells) return false;
     if (!S.ut && skip !== 'ut' && K.unverified(r)) return false;
     if (S.q && skip !== 'q') {
       var hay = (r.name + ' ' + (r.club || '') + ' ' + (r.comp || '') + ' ' + (r.nat || '') + ' ' + (r.coach || '') + ' ' + r.year + ' ' + K.liftName(r)).toLowerCase();
@@ -82,6 +85,8 @@
       var codes = Object.keys(K.LIFT).filter(function (c) { return K.LIFT[c][1] === S.d && lc[c]; });
       if (codes.length > 1) html += chipGroup('lift', [['', 'All', null]].concat(codes.map(function (c) { return [c, K.LIFT[c][0], lc[c]]; })), 'Lift');
     }
+    var bc0 = facet('bells', function (r) { return (K.LIFT[r.lift] || [])[2]; });
+    if (bc0[1] && bc0[2]) html += chipGroup('bells', [['', 'Both', null], ['1', 'One bell', bc0[1]], ['2', 'Two bells', bc0[2]]], 'Bells');
     var dc = facet('dur', function (r) { return r.dur || ''; });
     var durs = Object.keys(dc).map(Number).sort(function (a, b) { return a - b; });
     if (durs.length) html += chipGroup('dur', [['', 'Any', null]].concat(durs.map(function (d) { return [d, d >= 120 && d % 60 === 0 ? d / 60 + 'h' : d + "'", dc[d]]; })), 'Time');
@@ -109,7 +114,8 @@
     html += html2 ? '<div class="fgrid" style="grid-template-columns:1fr">' + html2 + '</div>' : '';
     var sc = { comp: 0, test: 0 }; D.results.forEach(function (r) { if (test(r, 'set')) sc[K.isTest(r) ? 'test' : 'comp']++; });
     html += chipGroup('set', [['', 'Both', null], ['comp', 'Competition', sc.comp], ['test', 'Test set', sc.test]], 'Set');
-    html += '<div style="display:grid;gap:.5rem"><label class="check"><input type="checkbox" data-tog="v"' + (S.v ? ' checked' : '') + '> With video only</label>' +
+    html += '<div style="display:grid;gap:.5rem"><label class="check"><input type="checkbox" data-tog="rec"' + (S.rec ? ' checked' : '') + '> ★ Category bests only</label>' +
+      '<label class="check"><input type="checkbox" data-tog="v"' + (S.v ? ' checked' : '') + '> With video only</label>' +
       '<label class="check"><input type="checkbox" data-tog="rat"' + (S.rat ? ' checked' : '') + '> Ratified results only</label>' +
       '<label class="check"><input type="checkbox" data-tog="ut"' + (S.ut ? ' checked' : '') + '> Include test sets without video <span class="count muted">(' + D.results.filter(function (r) { return K.unverified(r) && test(r, 'ut'); }).length + ')</span></label>' +
       (D.results.some(function (r) { return r.flags; }) ? '<label class="check"><input type="checkbox" data-tog="flag"' + (S.flag ? ' checked' : '') + '> Include results awaiting checks</label>' : '') + '</div>' +
@@ -152,7 +158,7 @@
       // the default: IKMF points, so a heavier kettlebell ranks above more reps on a lighter one
       function (a, b) { return K.rankValue(b) - K.rankValue(a) || b.score - a.score; };
     list = list.slice().sort(f);
-    if (S.each !== 'all' && ranked()) {
+    if (S.each !== 'all' && ranked() && !S.rec) {
       // best result per lifter per lift, so one prolific lifter doesn't fill the table
       var seen = {};
       list = list.filter(function (r) { var k = r.name.toLowerCase() + '|' + r.lift + '|' + (r.dur || ''); if (seen[k]) return false; seen[k] = 1; return true; });
@@ -161,56 +167,35 @@
   }
   function ranked() { return S.sort === 'score'; }
 
+  /* One list, ranked by IKMF points (see KBR.rankValue), highest first: longer sets naturally rank high.
+     The best result in each category is tagged ★ Category best. */
   function renderResults() {
     var list = D.results.filter(function (r) { return test(r); });
     var out = root.querySelector('#results');
     var head = root.querySelector('#count');
-    var html = '';
     if (!list.length) {
       head.innerHTML = '';
       out.innerHTML = '<div class="card empty">' + K.kb(0) + '<h3>No results match</h3><p class="muted">Try removing a filter, or be the first: <a href="submit.html">submit a result</a>.</p></div>';
       return;
     }
-    if (S.view === 'records') {
-      var recs = computeRecords(list);
-      head.innerHTML = '<b>' + recs.length.toLocaleString('en-GB') + '</b> categor' + (recs.length === 1 ? 'y' : 'ies') + ', best result in each, from ' + list.length.toLocaleString('en-GB') + ' results. A category is the same lift, time, kettlebell, gender, bodyweight class and age group.';
-      var lastHead = '';
-      recs.slice(0, shown).forEach(function (o) {
-        var r = o.r, h = K.liftLabel(r) + ' · ' + K.gLabel(r.g, true);
-        if (h !== lastHead) { html += '<div class="group-head"><h3>' + esc(h) + '</h3></div>'; lastHead = h; }
-        var cat = [K.bellsLabel(r), r.bw ? K.bwLabel(r).replace(/^./, function (c) { return c.toUpperCase(); }) : 'Any bodyweight', r.agl].filter(Boolean).join(' · ');
-        var sub = [K.nation(r.nat), K.where(r)].filter(Boolean).join(' · ') + (o.n > 1 ? ' · best of ' + o.n : '');
-        html += K.rowHTML(r, null, { sub: cat + ' — ' + sub, cat: false });
-      });
-      if (recs.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more categories (' + (recs.length - shown) + ' left)</button></div>';
-    } else {
-      var sorted = sortList(list);
-      head.innerHTML = '<b>' + sorted.length.toLocaleString('en-GB') + '</b> result' + (sorted.length === 1 ? '' : 's') +
-        (S.each !== 'all' && ranked() ? ' (best per lifter for each lift; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
-        (S.sort === 'score' ? '. Ranked by IKMF points (reps × the kettlebell’s IKMF coefficient), so a heavier kettlebell counts for more. Pick a kettlebell on the left to see one weight.' :
-          '. Newest first: <button type="button" class="linkish" data-set="sort" data-val="score">rank them instead</button>.');
-      var numbered = ranked();
-      if (ranked() && !(S.lift && S.dur)) {
-        // raw reps only compare within the same lift and time: one leaderboard per lift and time
-        var groups = {}, order = [];
-        sorted.forEach(function (r) { var k = r.lift + '|' + (r.dur || ''); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(r); });
-        order.sort(function (a, b) { var x = groups[a][0], y = groups[b][0]; return (FAM_ORDER[K.family(x)] - FAM_ORDER[K.family(y)]) || (LIFT_ORDER[x.lift] - LIFT_ORDER[y.lift]) || (durRank(x.dur) - durRank(y.dur)); });
-        var left = shown;
-        order.forEach(function (k) {
-          if (left <= 0) return;
-          var g = groups[k];
-          html += '<div class="group-head"><h3>' + esc(K.liftLabel(g[0])) + '</h3><span>' + g.length + ' result' + (g.length === 1 ? '' : 's') + '</span></div>';
-          g.slice(0, left).forEach(function (r, i) { html += K.rowHTML(r, i + 1, { showIkmf: S.sort === 'score' }); });
-          left -= g.length;
-        });
-      } else sorted.slice(0, shown).forEach(function (r, i) { html += K.rowHTML(r, numbered ? i + 1 : '', { showIkmf: S.sort === 'score' }); });
-      if (sorted.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more (' + (sorted.length - shown) + ' left)</button></div>';
-    }
+    // best in each category among the results shown (with a country chosen: that country's best)
+    var recIds = {};
+    computeRecords(list.filter(K.trusted)).forEach(function (o) { recIds[o.r.id] = 1; });
+    if (S.rec) list = list.filter(function (r) { return recIds[r.id]; });
+    var sorted = sortList(list);
+    var html = '', newest = S.sort === 'new';
+    head.innerHTML = '<b>' + sorted.length.toLocaleString('en-GB') + '</b> result' + (sorted.length === 1 ? '' : 's') +
+      (S.each !== 'all' && !S.rec && ranked() ? ' (best per lifter for each lift and time; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
+      (newest ? '. Newest first: <button type="button" class="linkish" data-set="sort" data-val="score">rank them instead</button>.' :
+        '. Ranked by IKMF points: reps × the kettlebell’s IKMF coefficient, counting both bells for two-bell lifts. Use the filters to compare like with like. ★ Category best marks the best result in its category (same lift, time, kettlebell, gender, bodyweight class and age group).');
+    sorted.slice(0, shown).forEach(function (r, i) { html += K.rowHTML(r, newest ? '' : i + 1, { showIkmf: !newest, record: !!recIds[r.id] }); });
+    if (sorted.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more (' + (sorted.length - shown) + ' left)</button></div>';
     out.innerHTML = '<div class="rlist">' + html + '</div>';
   }
 
   function renderActive() {
     var labels = { d: 0, lift: function (v) { return K.LIFT[v] ? K.LIFT[v][0] : v; }, dur: function (v) { return v + ' minutes'; }, g: function (v) { return K.gLabel(v, true); },
+      bells: function (v) { return v === '1' ? 'One bell' : 'Two bells'; }, rec: function () { return 'Category bests only'; },
       kb: function (v) { return v + 'kg'; }, bw: function (v) { return (v[0] === '<' ? 'Under ' : v[0] === '>' ? 'Over ' : '') + v.slice(1) + 'kg'; },
       ag: function (v) { return v === 'Vet' ? 'Veteran' : v; }, agl: 1, nat: function (v) { return v === 'UK' ? 'United Kingdom' : K.nation(v); },
       set: function (v) { return v === 'test' ? 'Test sets' : 'Competition'; }, fed: 1, v: function () { return 'With video'; }, rat: function () { return 'Ratified'; }, q: function (v) { return '“' + v + '”'; } };
@@ -225,7 +210,6 @@
   }
 
   function renderToolbar() {
-    root.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', S.view === b.getAttribute('data-view')); });
     var q = root.querySelector('#q'); if (document.activeElement !== q) q.value = S.q || '';
   }
 
@@ -250,10 +234,8 @@
     }
     var c = e.target.closest('[data-clear]');
     if (c) { S[c.getAttribute('data-clear')] = ''; render(); return; }
-    if (e.target.closest('[data-reset]')) { var keep = { view: S.view, sort: S.sort }; locked.forEach(function (k) { keep[k] = S[k]; }); S = keep; render(); return; }
+    if (e.target.closest('[data-reset]')) { var keep = { sort: S.sort }; locked.forEach(function (k) { keep[k] = S[k]; }); S = keep; render(); return; }
     if (e.target.closest('[data-more]')) { shown += 100; render(true); return; }
-    var vb = e.target.closest('[data-view]');
-    if (vb) { S.view = vb.getAttribute('data-view'); render(); return; }
     if (e.target.closest('.show-filters')) { root.querySelector('.filters').classList.add('open'); document.body.style.overflow = 'hidden'; return; }
     if (e.target.closest('[data-close-filters]')) { root.querySelector('.filters').classList.remove('open'); document.body.style.overflow = ''; return; }
   });
