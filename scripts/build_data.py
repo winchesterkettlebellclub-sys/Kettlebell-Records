@@ -358,7 +358,8 @@ def build_result(row, idx, pent, rownum):
 
 # ---------------------------------------------------------------- input
 def rows_from_csv_url(url):
-    with urllib.request.urlopen(url, timeout=60) as resp:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (kettlebellrecords.org data update)"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
         raw = resp.read().decode("utf-8-sig")
     return list(csv.reader(io.StringIO(raw)))
 
