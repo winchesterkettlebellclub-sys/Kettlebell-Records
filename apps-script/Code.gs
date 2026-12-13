@@ -40,9 +40,9 @@ var SETTINGS = {
   importLogTab: 'Import log',
   privateTab: 'Private - contact details',
   uploadsFolder: 'Kettlebell Sport Records uploads',
-  notifyEmail: '',           // gets a short note of every submission and of nightly duplicates ('' for none)
+  notifyEmail: 'winchesterkettlebellclub@gmail.com',           // gets a short note of every submission and of nightly duplicates ('' for none)
   holdFlagged: true,         // true: results that fail the sense checks wait for you
-  githubRepo: '',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
+  githubRepo: 'winchesterkettlebellclub-sys/Kettlebell-Records',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
                              // Also add a Script property GITHUB_TOKEN (Project Settings > Script properties).
 };
 
@@ -369,6 +369,14 @@ function appendResult_(sh, row, status, via) {
     if (key === 'result number' || key === 'duplicate check') return '';
     return byHead.hasOwnProperty(key) && byHead[key] !== null ? byHead[key] : '';
   });
+  // Bodyweight sign: blank or anything odd means an exact bodyweight, as the Google Form recorded it
+  var opCol = heads.map(norm_).indexOf(norm_('Select one of the following:')), bwCol = heads.map(norm_).indexOf(norm_('Bodyweight (Kg)'));
+  if (opCol > -1) {
+    var op = String(out[opCol]).trim();
+    if (op !== '<' && op !== '>') out[opCol] = out[bwCol] !== '' && bwCol > -1 ? '=' : '';
+  }
+  // Text starting with = + - or @ would be read by Sheets as a formula (shows #ERROR!): store it as plain text
+  out = out.map(function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; });
   out[statusCol - 1] = status || '';
   out[viaCol - 1] = via;
   sh.appendRow(out);
