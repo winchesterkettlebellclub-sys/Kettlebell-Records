@@ -343,7 +343,12 @@
   KBR.loadingHTML = function (msg) { return '<div class="loading">' + KBR.kb(16) + (msg || 'Loading results…') + '</div>'; };
 
   function init() {
-    if (KBR.qs('embed')) document.body.classList.add('embed');
+    if (KBR.qs('embed')) {
+      // inside another site: links open in a new tab, not inside the frame
+      document.body.classList.add('embed');
+      var b = document.createElement('base'); b.target = '_blank'; document.head.appendChild(b);
+    }
+    var theme = KBR.qs('theme'); if (theme && /^[a-z]+$/.test(theme)) document.body.classList.add('theme-' + theme);
     header(); footer();
     var rid = KBR.qs('r');
     if (rid) KBR.load().then(function () { KBR.openResult(rid, false); });

@@ -28,8 +28,9 @@
   var UK = /^UK - |^United Kingdom$/;
   function test(r, skip) {
     if (S.d && skip !== 'd' && K.family(r) !== S.d) return false;
-    if (S.lift && skip !== 'lift' && r.lift !== S.lift) return false;
-    if (S.dur && skip !== 'dur' && String(r.dur || '') !== S.dur) return false;
+    // the discipline bar counts ignore the chosen lift and time, which reset when the discipline changes
+    if (S.lift && skip !== 'lift' && skip !== 'd' && r.lift !== S.lift) return false;
+    if (S.dur && skip !== 'dur' && skip !== 'd' && String(r.dur || '') !== S.dur) return false;
     if (S.g && skip !== 'g' && r.g !== S.g) return false;
     if (S.kb && skip !== 'kb' && String(r.kb || '') !== S.kb) return false;
     if (S.bw && skip !== 'bw' && bwKey(r) !== S.bw) return false;
