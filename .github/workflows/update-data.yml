@@ -1,0 +1,47 @@
+# Refreshes data/results.json and data/athletes.json from the Google Sheet.
+# Runs every 30 minutes, when the submit form asks it to, and when you press "Run workflow"
+# (Actions tab > Update results data > Run workflow). It only commits when something changed.
+name: Update results data
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  repository_dispatch:
+    types: [sheet-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for Google to republish the sheet
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 300
+      - name: Build data from the sheet
+        env:
+          RESULTS_CSV_URL: ${{ vars.RESULTS_CSV_URL }}
+          ATHLETES_CSV_URL: ${{ vars.ATHLETES_CSV_URL }}
+        run: python3 scripts/build_data.py
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet -- data/; then echo "No change"; exit 0; fi
+          git config user.name "results-bot"
+          git config user.email "results-bot@users.noreply.github.com"
+          git add data/results.json data/athletes.json
+          git commit -m "Update results data"
+          git push
+          # ask GitHub Pages to republish (harmless if it already does so on push)
+          curl -s -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
