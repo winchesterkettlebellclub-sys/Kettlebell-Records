@@ -90,8 +90,6 @@
     var dc = facet('dur', function (r) { return r.dur || ''; });
     var durs = Object.keys(dc).map(Number).sort(function (a, b) { return a - b; });
     if (durs.length) html += chipGroup('dur', [['', 'Any', null]].concat(durs.map(function (d) { return [d, d >= 120 && d % 60 === 0 ? d / 60 + 'h' : d + "'", dc[d]]; })), 'Time');
-    var gc = facet('g', function (r) { return r.g; });
-    html += chipGroup('g', [['', 'All', null], ['F', 'Women', gc.F || 0], ['M', 'Men', gc.M || 0]], 'Gender');
     var kc = facet('kb', function (r) { return r.kb || ''; });
     var kbs = Object.keys(kc).map(Number).sort(function (a, b) { return a - b; });
     if (locked.indexOf('kb') < 0) html += '<div><h3>Kettlebell</h3><div class="kb-pick" role="group" aria-label="Kettlebell weight">' +
@@ -185,9 +183,9 @@
     var sorted = sortList(list);
     var html = '', newest = S.sort === 'new';
     head.innerHTML = '<b>' + sorted.length.toLocaleString('en-GB') + '</b> result' + (sorted.length === 1 ? '' : 's') +
-      (S.each !== 'all' && !S.rec && ranked() ? ' (best per lifter for each lift and time; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
+      (S.each !== 'all' && !S.rec && ranked() ? ' (each lifter’s best per lift and time; <button type="button" class="linkish" data-set="each" data-val="all">show all</button>)' : '') +
       (newest ? '. Newest first: <button type="button" class="linkish" data-set="sort" data-val="score">rank them instead</button>.' :
-        '. Ranked by IKMF points: reps × the kettlebell’s IKMF coefficient, counting both bells for two-bell lifts. Use the filters to compare like with like. ★ Category best marks the best result in its category (same lift, time, kettlebell, gender, bodyweight class and age group).');
+        ', ranked by IKMF points (<a href="about.html#scores">how they’re worked out</a>). ★ Category best: the best result in its category.');
     sorted.slice(0, shown).forEach(function (r, i) { html += K.rowHTML(r, newest ? '' : i + 1, { showIkmf: !newest, record: !!recIds[r.id] }); });
     if (sorted.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more (' + (sorted.length - shown) + ' left)</button></div>';
     out.innerHTML = '<div class="rlist">' + html + '</div>';
@@ -201,7 +199,7 @@
       set: function (v) { return v === 'test' ? 'Test sets' : 'Competition'; }, fed: 1, v: function () { return 'With video'; }, rat: function () { return 'Ratified'; }, q: function (v) { return '“' + v + '”'; } };
     var html = '', n = 0;
     Object.keys(labels).forEach(function (k) {
-      if (!labels[k] || !S[k] || locked.indexOf(k) > -1) return;
+      if (!labels[k] || !S[k] || locked.indexOf(k) > -1 || k === 'g') return;   // Women / Men shows in its own switch
       var f = labels[k], t = typeof f === 'function' ? f(S[k]) : S[k];
       n++; html += '<button type="button" class="chip" data-clear="' + k + '">' + esc(t) + ' ✕</button>';
     });
@@ -209,7 +207,17 @@
     var sf = root.querySelector('.show-filters'); if (sf) sf.textContent = 'Filters' + (n ? ' (' + n + ')' : '');
   }
 
+  // Women / Men sits beside the search box, not in the filter panel: the top of an all-lifter ranking is mostly men
+  function renderGender() {
+    var el = root.querySelector('#gseg'); if (!el) return;
+    if (locked.indexOf('g') > -1) { el.hidden = true; return; }
+    var gc = facet('g', function (r) { return r.g; });
+    el.innerHTML = [['', 'Everyone', null], ['F', 'Women', gc.F || 0], ['M', 'Men', gc.M || 0]].map(function (o) {
+      return '<button type="button" data-set="g" data-val="' + o[0] + '" aria-pressed="' + (String(S.g || '') === o[0]) + '">' + o[1] + (o[2] != null ? ' <span class="count">' + o[2].toLocaleString('en-GB') + '</span>' : '') + '</button>';
+    }).join('');
+  }
   function renderToolbar() {
+    renderGender();
     var q = root.querySelector('#q'); if (document.activeElement !== q) q.value = S.q || '';
   }
 

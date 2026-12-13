@@ -173,7 +173,7 @@
       (opts.catFirst || !cat ? '' : '<small>' + esc(cat) + '</small>') +
       (tags.length ? '<span class="tags">' + tags.join('') + '</span>' : '') + '</span>' +
       '<span class="score"><b>' + KBR.fmt(r.score) + '</b><span>' + KBR.unit(r) + '</span>' +
-      (opts.showIkmf && KBR.rankValue(r) !== r.score ? '<em>' + KBR.fmt(KBR.rankValue(r)) + ' IKMF pts</em>' : '') + '</span></button>';
+      (opts.showIkmf && (r.unit === 'reps' || KBR.rankValue(r) !== r.score) ? '<em>' + KBR.fmt(KBR.rankValue(r)) + ' IKMF pts</em>' : '') + '</span></button>';
   };
 
   /* ---------------- hall of fame card ---------------- */
