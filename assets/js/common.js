@@ -108,6 +108,19 @@
   /* Best result in a category, and where a score would place: used by the finder and the submit form */
   KBR.catKey = function (r) { return [r.lift, r.dur || '', r.g, r.kb || '', r.bw ? r.bwop + r.bw : '', r.agl || ''].join('|'); };
   // Test sets with no video can't be checked by visitors: they're kept, but don't count as records
+  // IKMF coefficients: points per rep for each kettlebell weight (IKMF 2020 method)
+  var IKMF = { 8: 1, 10: 1.3, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.2, 26: 4.74, 28: 5.32, 30: 5.95,
+    32: 6.62, 34: 7.33, 36: 8.1, 38: 8.91, 40: 9.78, 42: 10.5682, 44: 11.4626, 46: 12.3942, 48: 13.363 };
+  KBR.ikmfCoef = function (kg) { return IKMF[kg] || (kg && kg < 8 ? kg / 8 : null); };
+  /* What the leaderboard ranks by: IKMF points, so heavier kettlebells count for more
+     (100 reps on 32kg = 662 points beats 110 on 16kg = 261). Biathlon points are weighted the same way;
+     pentathlon points already allow for the kettlebell. */
+  KBR.rankValue = function (r) {
+    if (r.lift === 'PEN' || r.lift === 'DPEN') return r.score;
+    if (r.ikmf) return r.ikmf;
+    var c = KBR.ikmfCoef(r.kb);
+    return c ? Math.round(r.score * c * 10) / 10 : r.score;
+  };
   KBR.unverified = function (r) { return KBR.isTest(r) && !r.video; };
   KBR.trusted = function (r) { return !r.flags && !KBR.unverified(r); };
 
@@ -152,7 +165,7 @@
       (opts.catFirst || !cat ? '' : '<small>' + esc(cat) + '</small>') +
       (tags.length ? '<span class="tags">' + tags.join('') + '</span>' : '') + '</span>' +
       '<span class="score"><b>' + KBR.fmt(r.score) + '</b><span>' + KBR.unit(r) + '</span>' +
-      (opts.showIkmf && r.ikmf ? '<em>' + KBR.fmt(r.ikmf) + ' IKMF pts</em>' : '') + '</span></button>';
+      (opts.showIkmf && KBR.rankValue(r) !== r.score ? '<em>' + KBR.fmt(KBR.rankValue(r)) + ' IKMF pts</em>' : '') + '</span></button>';
   };
 
   /* ---------------- hall of fame card ---------------- */

@@ -12,7 +12,7 @@
   function readState() {
     var p = new URLSearchParams(location.search);
     S = {}; KEYS.forEach(function (k) { var v = p.get(k); if (v != null && v !== '') S[k] = v; });
-    S.view = S.view || 'records'; S.sort = S.sort || 'score';
+    S.view = S.view || 'records'; S.sort = S.sort === 'ikmf' || !S.sort ? 'score' : S.sort;
   }
   function writeState() {
     var p = new URLSearchParams(location.search);
@@ -145,18 +145,20 @@
   }
   function sortList(list) {
     var by = S.sort;
-    var f = by === 'ikmf' ? function (a, b) { return (b.ikmf || -1) - (a.ikmf || -1); } :
+    var f = by === 'reps' ? function (a, b) { return b.score - a.score; } :
       by === 'new' ? function (a, b) { return (b.year || 0) - (a.year || 0) || String(b.added || '').localeCompare(String(a.added || '')); } :
       by === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } :
-      function (a, b) { return b.score - a.score; };
+      // the default: IKMF points, so a heavier kettlebell ranks above more reps on a lighter one
+      function (a, b) { return K.rankValue(b) - K.rankValue(a) || b.score - a.score; };
     list = list.slice().sort(f);
-    if (S.each !== 'all' && (by === 'score' || by === 'ikmf')) {
+    if (S.each !== 'all' && ranked()) {
       // best result per lifter per lift, so one prolific lifter doesn't fill the table
       var seen = {};
       list = list.filter(function (r) { var k = r.name.toLowerCase() + '|' + r.lift + '|' + (r.dur || ''); if (seen[k]) return false; seen[k] = 1; return true; });
     }
     return list;
   }
+  function ranked() { return S.sort === 'score' || S.sort === 'reps'; }
 
   function renderResults() {
     var list = D.results.filter(function (r) { return test(r); });
@@ -182,12 +184,11 @@
       if (recs.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more categories (' + (recs.length - shown) + ' left)</button></div>';
     } else {
       var sorted = sortList(list);
-      if (S.sort === 'ikmf') sorted = sorted.filter(function (r) { return r.ikmf; });
       head.innerHTML = '<b>' + sorted.length.toLocaleString('en-GB') + '</b> result' + (sorted.length === 1 ? '' : 's') +
-        (S.each !== 'all' && (S.sort === 'score' || S.sort === 'ikmf') ? ' (best per lifter for each lift; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
-        (S.sort === 'ikmf' ? '. IKMF points let different kettlebells be compared; compare sets of the same length.' : '.');
-      var numbered = S.sort === 'score' || S.sort === 'ikmf';
-      if (S.sort === 'score' && !(S.lift && S.dur)) {
+        (S.each !== 'all' && ranked() ? ' (best per lifter for each lift; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
+        (S.sort === 'score' ? '. Ranked by IKMF points (reps × the kettlebell’s IKMF coefficient), so a heavier kettlebell counts for more.' : S.sort === 'reps' ? '. Ranked by reps alone, whatever the kettlebell.' : '.');
+      var numbered = ranked();
+      if (ranked() && !(S.lift && S.dur)) {
         // raw reps only compare within the same lift and time: one leaderboard per lift and time
         var groups = {}, order = [];
         sorted.forEach(function (r) { var k = r.lift + '|' + (r.dur || ''); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(r); });
@@ -197,10 +198,10 @@
           if (left <= 0) return;
           var g = groups[k];
           html += '<div class="group-head"><h3>' + esc(K.liftLabel(g[0])) + '</h3><span>' + g.length + ' result' + (g.length === 1 ? '' : 's') + '</span></div>';
-          g.slice(0, left).forEach(function (r, i) { html += K.rowHTML(r, i + 1, { showIkmf: true }); });
+          g.slice(0, left).forEach(function (r, i) { html += K.rowHTML(r, i + 1, { showIkmf: S.sort === 'score' }); });
           left -= g.length;
         });
-      } else sorted.slice(0, shown).forEach(function (r, i) { html += K.rowHTML(r, numbered ? i + 1 : '', { showIkmf: S.sort === 'ikmf' || !!S.d }); });
+      } else sorted.slice(0, shown).forEach(function (r, i) { html += K.rowHTML(r, numbered ? i + 1 : '', { showIkmf: S.sort === 'score' }); });
       if (sorted.length > shown) html += '<div class="more"><button type="button" class="btn btn-dark" data-more>Show more (' + (sorted.length - shown) + ' left)</button></div>';
     }
     out.innerHTML = '<div class="rlist">' + html + '</div>';
