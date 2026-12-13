@@ -493,8 +493,14 @@ def main():
         extra = rows_from_xlsx(path, "Ranked athletes")
     else:
         url = os.environ.get("RESULTS_CSV_URL", "").strip()
-        if not url: sys.exit("Set RESULTS_CSV_URL (the published CSV link of the 'Form responses 1' tab).")
-        rows = rows_from_csv_url(url)
+        if not url:
+            sys.exit("No results link yet. On GitHub: Settings > Secrets and variables > Actions > Variables tab > "
+                     "New repository variable, named RESULTS_CSV_URL, holding the published CSV link of 'Form responses 1'.")
+        try:
+            rows = rows_from_csv_url(url)
+        except Exception as e:
+            sys.exit(f"Couldn't download the results from Google ({e}). Check RESULTS_CSV_URL is the CSV link from "
+                     "File > Share > Publish to web, and that the tab is still published.")
         aurl = os.environ.get("ATHLETES_CSV_URL", "").strip()
         extra = rows_from_csv_url(aurl) if aurl else []
     if len(rows) < 50:
