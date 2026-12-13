@@ -86,8 +86,9 @@
     if (dataPromise) return dataPromise;
     var base = KBR.base || '';
     dataPromise = Promise.all([
-      fetch(base + 'data/results.json').then(function (r) { if (!r.ok) throw new Error('results ' + r.status); return r.json(); }),
-      fetch(base + 'data/athletes.json').then(function (r) { return r.ok ? r.json() : { athletes: [] }; }).catch(function () { return { athletes: [] }; })
+      // a new copy at least every 5 minutes, whatever the browser has stored
+      fetch(base + 'data/results.json?t=' + Math.floor(Date.now() / 300000)).then(function (r) { if (!r.ok) throw new Error('results ' + r.status); return r.json(); }),
+      fetch(base + 'data/athletes.json?t=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : { athletes: [] }; }).catch(function () { return { athletes: [] }; })
     ]).then(function (res) {
       var D = { meta: res[0].meta, results: res[0].results, ranked: res[1].athletes || [] };
       D.byId = {}; D.byName = {};

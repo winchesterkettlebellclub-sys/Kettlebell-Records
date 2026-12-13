@@ -12,7 +12,8 @@
   function readState() {
     var p = new URLSearchParams(location.search);
     S = {}; KEYS.forEach(function (k) { var v = p.get(k); if (v != null && v !== '') S[k] = v; });
-    S.view = S.view || 'records'; S.sort = S.sort === 'ikmf' || !S.sort ? 'score' : S.sort;
+    // The leaderboard ranks by IKMF points. Only the home page's "latest" links ask for newest first.
+    S.view = S.view || 'records'; S.sort = S.sort === 'new' ? 'new' : 'score';
   }
   function writeState() {
     var p = new URLSearchParams(location.search);
@@ -158,7 +159,7 @@
     }
     return list;
   }
-  function ranked() { return S.sort === 'score' || S.sort === 'reps'; }
+  function ranked() { return S.sort === 'score'; }
 
   function renderResults() {
     var list = D.results.filter(function (r) { return test(r); });
@@ -186,7 +187,8 @@
       var sorted = sortList(list);
       head.innerHTML = '<b>' + sorted.length.toLocaleString('en-GB') + '</b> result' + (sorted.length === 1 ? '' : 's') +
         (S.each !== 'all' && ranked() ? ' (best per lifter for each lift; <button type="button" class="linkish" data-set="each" data-val="all">show every result</button>)' : '') +
-        (S.sort === 'score' ? '. Ranked by IKMF points (reps × the kettlebell’s IKMF coefficient), so a heavier kettlebell counts for more.' : S.sort === 'reps' ? '. Ranked by reps alone, whatever the kettlebell.' : '.');
+        (S.sort === 'score' ? '. Ranked by IKMF points (reps × the kettlebell’s IKMF coefficient), so a heavier kettlebell counts for more. Pick a kettlebell on the left to see one weight.' :
+          '. Newest first: <button type="button" class="linkish" data-set="sort" data-val="score">rank them instead</button>.');
       var numbered = ranked();
       if (ranked() && !(S.lift && S.dur)) {
         // raw reps only compare within the same lift and time: one leaderboard per lift and time
@@ -224,8 +226,6 @@
 
   function renderToolbar() {
     root.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', S.view === b.getAttribute('data-view')); });
-    var sortSel = root.querySelector('#sort');
-    sortSel.value = S.sort; sortSel.closest('label').style.display = S.view === 'records' ? 'none' : '';
     var q = root.querySelector('#q'); if (document.activeElement !== q) q.value = S.q || '';
   }
 
@@ -245,6 +245,7 @@
       if (k === 'd') { S.lift = ''; S.dur = ''; S.kb = ''; }
       if (k === 'ag') S.agl = '';
       if (k === 'each') S.each = 'all';
+      if (k === 'sort') S.sort = v;
       render(); return;
     }
     var c = e.target.closest('[data-clear]');
@@ -261,7 +262,6 @@
     if (s) { S[s] = e.target.value; render(); return; }
     var t = e.target.getAttribute('data-tog');
     if (t) { S[t] = e.target.checked ? '1' : ''; render(); return; }
-    if (e.target.id === 'sort') { S.sort = e.target.value; render(); }
   });
   var qt;
   root.querySelector('#q').addEventListener('input', function (e) { clearTimeout(qt); qt = setTimeout(function () { S.q = e.target.value.trim(); render(); }, 180); });
