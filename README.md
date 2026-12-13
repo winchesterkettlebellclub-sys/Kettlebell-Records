@@ -95,6 +95,10 @@ time, kettlebell and score, in the same year (or with the year missing from one)
 Any filter can be set in the address (`d=Snatch`, `g=F`, `kb=24`, `dur=10`, `ag=Vet`, `set=comp`…), and `lock=` hides
 the filters you've fixed.
 
+## After changing a .css or .js file
+Run `python3 scripts/set_version.py` (or ask Claude to). It stamps the pages' links to the styles and scripts with a new
+version, so visitors' browsers fetch the new files at once instead of a stored old copy. Upload the changed pages too.
+
 ## Preview on your own computer
 ```
 python3 scripts/build_data.py --xlsx "Kettlebell Sport Results.xlsx"   # optional: rebuild the data from a download
