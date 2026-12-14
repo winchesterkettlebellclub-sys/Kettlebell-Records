@@ -27,7 +27,7 @@ Leave anything unknown blank. Only **Source, Lift, First name, Surname, Gender**
 | Weight of each kettlebell (kg) | e.g. `24` |
 | Reps | reps, never points. Biathlon: `Jerk reps` and `Snatch reps`. Pentathlon: the five `KB weight for …` and `… - Reps` columns, or `Pentathlon Points with no breakdown` |
 | Hand changes | `One Hand Change`, `Multi-switch` or `One arm only (left arm only or right arm only)` |
-| Select one of the following: | bodyweight sign: `<` for a class like −68, `>` for +95, `=` for actual bodyweight |
+| Select one of the following: | bodyweight sign: `<` for a class like −68, `>` for +95. **Leave it blank for an actual bodyweight**: the import fills in `=` (typed into a sheet, a bare `=` turns into #ERROR!) |
 | Bodyweight (Kg) | the number, e.g. `68` |
 | Select one option: | `Give exact age` or `Select an age category (Open / Junior / Vet)` |
 | Age group (if age not given above) | `Adult / Open`, `Veteran / Masters` or `Junior` |

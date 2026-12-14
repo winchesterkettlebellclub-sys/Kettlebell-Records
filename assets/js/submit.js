@@ -30,7 +30,7 @@
 
   /* ---------- helpers ---------- */
   function fam(code) { return code ? K.LIFT[code][1] : ''; }
-  function isBi(code) { return fam(code) === 'Biathlon'; }
+  function isBi(code) { return fam(code) === 'Biathlon' || code === 'MAR'; }   // marathlon: jerk + snatch like a biathlon, 30' each
   function isPen(code) { return fam(code) === 'Pentathlon'; }
   function single(code) { return code && K.LIFT[code][2] === 1 && !isPen(code); }
   function n(v) { v = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(v) ? null : v; }

@@ -17,11 +17,11 @@
     J: ['Jerk', 'Jerk', 2], OAJ: ['One Arm Jerk', 'Jerk', 1],
     SN: ['Snatch', 'Snatch', 1], DSN: ['Double Snatch', 'Snatch', 2],
     OAHS: ['One Arm Half Snatch', 'Half Snatch', 1], DHS: ['Double Half Snatch', 'Half Snatch', 2],
-    BI: ['Biathlon', 'Biathlon', 2], SBI: ['Single Bell Biathlon', 'Biathlon', 1], MAR: ['Marathlon', 'Biathlon', 2],
+    BI: ['Biathlon', 'Biathlon', 2], SBI: ['Single Bell Biathlon', 'Biathlon', 1], MAR: ['Marathlon', 'Marathlon', 2],
     PEN: ['Pentathlon', 'Pentathlon', 1], DPEN: ['Double Bell Pentathlon', 'Pentathlon', 2],
     LCPP: ['Long Cycle Push Press', 'Push Press', 2], DSPP: ['Double Strict Push Press', 'Push Press', 2]
   };
-  KBR.FAMILIES = ['Long Cycle', 'Jerk', 'Snatch', 'Biathlon', 'Half Snatch', 'Pentathlon', 'Push Press'];
+  KBR.FAMILIES = ['Long Cycle', 'Jerk', 'Snatch', 'Biathlon', 'Half Snatch', 'Pentathlon', 'Push Press', 'Marathlon'];
   KBR.RANKS = { MSWC: 'Master of Sport World Class', MSIC: 'Master of Sport International Class', MS: 'Master of Sport',
     CMS: 'Candidate for Master of Sport', 'Rank 1': '1st Rank', 'Rank 2': '2nd Rank', 'Rank 3': '3rd Rank', 'World Record': 'World Record' };
   KBR.RANK_ORDER = ['MSWC', 'MSIC', 'MS', 'CMS', 'World Record', 'Rank 1', 'Rank 2', 'Rank 3'];

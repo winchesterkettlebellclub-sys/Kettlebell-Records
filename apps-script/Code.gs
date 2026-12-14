@@ -40,9 +40,9 @@ var SETTINGS = {
   importLogTab: 'Import log',
   privateTab: 'Private - contact details',
   uploadsFolder: 'Kettlebell Sport Records uploads',
-  notifyEmail: 'winchesterkettlebellclub@gmail.com',           // gets a short note of every submission and of nightly duplicates ('' for none)
+  notifyEmail: '',           // gets a short note of every submission and of nightly duplicates ('' for none)
   holdFlagged: true,         // true: results that fail the sense checks wait for you
-  githubRepo: 'winchesterkettlebellclub-sys/Kettlebell-Records',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
+  githubRepo: '',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
                              // Also add a Script property GITHUB_TOKEN (Project Settings > Script properties).
 };
 
