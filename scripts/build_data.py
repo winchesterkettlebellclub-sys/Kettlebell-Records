@@ -4,6 +4,7 @@ Build the site's data files from the results Google Sheet.
 
     python3 scripts/build_data.py                       # uses the URLs in the environment (GitHub Action)
     python3 scripts/build_data.py --xlsx data/seed-results.xlsx   # uses a downloaded copy of the sheet
+    python3 scripts/build_data.py --out some/folder              # writes the JSON files to another folder
 
 Reads:
   RESULTS_CSV_URL   the published CSV link of the "Form responses 1" tab (every result lives here)
@@ -516,7 +517,10 @@ def drive_image(link):
     return link if link.startswith(("http", "assets/")) else ""
 
 def main():
+    global OUT
     args = sys.argv[1:]
+    if "--out" in args:          # write the JSON somewhere else (the EKA website uses this)
+        OUT = os.path.abspath(args[args.index("--out") + 1])
     if "--xlsx" in args:
         path = args[args.index("--xlsx") + 1]
         rows = rows_from_xlsx(path, "Form responses 1")
@@ -537,7 +541,7 @@ def main():
         sys.exit(f"Only {len(rows)} rows came back: not overwriting the site's data (is the link right?).")
 
     # Hand-added hall of fame entries kept in the repo (certificates already in assets/certificates)
-    local_extra = os.path.join(OUT, "ranked-athletes-local.csv")
+    local_extra = os.path.join(ROOT, "data", "ranked-athletes-local.csv")
     if os.path.exists(local_extra):
         with open(local_extra, encoding="utf-8") as f:
             lrows = list(csv.reader(f))
