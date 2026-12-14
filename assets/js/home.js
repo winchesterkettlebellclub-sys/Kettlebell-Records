@@ -28,7 +28,7 @@
   function tiles(list) {
     var c = {}, kb = {};
     list.forEach(function (r) { var f = K.family(r); c[f] = (c[f] || 0) + 1; });
-    var colours = { 'Long Cycle': 32, 'Jerk': 24, 'Snatch': 16, 'Biathlon': 28, 'Half Snatch': 20, 'Pentathlon': 12, 'Push Press': 8, 'Marathlon': 20 };
+    var colours = { 'Long Cycle': 32, 'Jerk': 24, 'Snatch': 16, 'Biathlon': 28, 'Half Snatch': 20, 'Pentathlon': 12, 'Push Press': 8 };
     document.getElementById('tiles').innerHTML = K.FAMILIES.filter(function (f) { return c[f]; }).map(function (f) {
       return '<a class="card tile" href="records.html?d=' + encodeURIComponent(f) + '"><strong>' + esc(f) + '</strong><span>' + c[f].toLocaleString('en-GB') + ' results</span>' + K.kb(colours[f], '', '') + '</a>';
     }).join('') + '<a class="card tile" href="records.html?sort=new"><strong>Latest</strong><span>Newest results first</span>' + K.kb(0) + '</a>';

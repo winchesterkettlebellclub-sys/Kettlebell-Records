@@ -183,7 +183,15 @@
     h += '<div class="row2"><label class="field"><span>Year</span>' + input('year', 'type="number" min="1980" max="' + new Date().getFullYear() + '"') + '</label>' +
       (F.set && F.set !== 'Test set' ? '<label class="field ac"><span>Competition name and place</span>' + input('comp', 'type="text" id="comp" autocomplete="off" placeholder="e.g. WKSF World Championship – Hungary"') + '<ul class="ac-list" id="comp-ac" hidden></ul></label>' : '<span></span>') + '</div>';
     h += q('Federation rules', chips('fed', FEDS.map(function (f) { return [f, f]; }).concat([['other', 'Other'], ['', 'Not sure']])) + (F.fed === 'other' ? input('fedOther', 'type="text" placeholder="Federation"') : ''));
-    h += q('Video link <span class="muted">(recommended)</span>', input('video', 'type="url" inputmode="url" placeholder="https://youtu.be/…"') + '<div id="vid-prev"></div>',
+    // a biathlon is two sets, so two videos; anything else can add a second (pentathlon, another angle)
+    var twoSets = isBi(F.lift);
+    h += q(twoSets ? 'Videos <span class="muted">(recommended)</span>' : 'Video link <span class="muted">(recommended)</span>',
+      (twoSets ? '<div class="row2"><label class="field"><span>Jerk video</span>' + input('video', 'type="url" inputmode="url" placeholder="https://youtu.be/…"') + '</label>' +
+        '<label class="field"><span>Snatch video</span>' + input('video2', 'type="url" inputmode="url" placeholder="https://youtu.be/…"') + '</label></div>'
+       : input('video', 'type="url" inputmode="url" placeholder="https://youtu.be/…"') +
+        (F.more2 || F.video2 ? '<label class="field" style="margin-top:.5rem"><span>Another video</span>' + input('video2', 'type="url" inputmode="url" placeholder="https://youtu.be/…"') + '</label>'
+          : '<div><button type="button" class="linkish" data-k="more2" data-v="1">+ Add another video</button></div>')) +
+      '<div id="vid-prev"></div>',
       'YouTube, Instagram or Facebook. A video helps get your result ratified, and lifts with videos appear in the featured lift.');
     h += '<details' + (F.table || F.rat || F.wantRank || F.rank ? ' open' : '') + ' id="rank"><summary style="cursor:pointer;font-weight:700">Ratification, rank and certificate <span class="muted">(optional)</span></summary><div style="display:grid;gap:1rem;margin-top:1rem">' +
       '<label class="field"><span>Link to the official results table</span>' + input('table', 'type="url" placeholder="https://…"') + '</label>' +
@@ -219,7 +227,9 @@
     r('Country', esc(F.nat)); r('Club', esc(F.club)); r('Coach', esc(F.coach));
     r('Set', esc(F.set === 'Test set' ? 'Test set' : F.set)); r('Event', esc([F.comp, F.year].filter(Boolean).join(', ')));
     r('Federation', esc(F.fed === 'other' ? F.fedOther : F.fed));
-    r('Video', F.video ? '<a href="' + esc(F.video) + '" target="_blank" rel="noopener">' + esc(F.video) + '</a>' : '<span class="muted">None. Adding one helps your result get ratified.</span>');
+    var vlist = videoList();
+    r(vlist.length > 1 ? 'Videos' : 'Video', vlist.length ? vlist.map(function (v) { return '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.label ? v.label + ': ' : '') + esc(v.url) + '</a>'; }).join('<br>')
+      : '<span class="muted">None. Adding one helps your result get ratified.</span>');
     r('Rank', esc(F.rank === 'Other' ? F.rankOther : F.rank));
     r('Certificate', F.cert ? esc(F.cert.name) : ''); r('Photo', F.photo ? esc(F.photo.name) : '');
     r('Notes', esc(F.info));
@@ -271,6 +281,7 @@
       if (!(n(F.year) >= 1980 && n(F.year) <= new Date().getFullYear())) return 'Enter the year.';
       if (F.set !== 'Test set' && !(F.comp || '').trim()) return 'Enter the competition name and place.';
       if (F.video && !/^https?:\/\/\S+\.\S+/.test(F.video.trim())) return 'The video link should start with https://';
+      if (F.video2 && !/^https?:\/\/\S+\.\S+/.test(F.video2.trim())) return 'The second video link should start with https://';
       if (F.photo && !F.photoOk) return 'Tick the box to confirm everyone in the photo has agreed, or remove the photo.';
     }
     if (step === 4) {
@@ -358,6 +369,13 @@
     fr.readAsDataURL(file);
   }
 
+  // the videos, in order: for a biathlon the jerk set first, then the snatch set
+  function videoList() {
+    var out = [], two = isBi(F.lift);
+    if ((F.video || '').trim()) out.push({ url: F.video.trim(), label: two ? 'Jerk' : '' });
+    if ((F.video2 || '').trim()) out.push({ url: F.video2.trim(), label: two ? 'Snatch' : '' });
+    return out;
+  }
   /* ---------- the row for the sheet ---------- */
   function payload() {
     var p = {
@@ -368,7 +386,7 @@
       'Club': F.club || '', 'Coach': F.coach || '', 'Year (for this result)': n(F.year),
       'Competition or training / test set?': F.set, 'Name and location of competition, e.g. WKSF World Championship - Hungary': F.set === 'Test set' ? (F.comp || 'Test set') : F.comp,
       'Federation rules applied (if known)': F.fed === 'other' ? (F.fedOther || '') : (F.fed || ''),
-      'Any other relevant info': F.info || '', 'Video URL, e.g. YouTube link / Facebook page': (F.video || '').trim(),
+      'Any other relevant info': F.info || '', 'Video URL, e.g. YouTube link / Facebook page': videoList().map(function (v) { return v.url + (v.label ? ' (' + v.label.toLowerCase() + ')' : ''); }).join(' / '),
       'URL for competition results table': F.table || '', 'Antidoping arrangements in place for event?': F.dope || '',
       'Rank achieved': F.rank === 'Other' ? (F.rankOther || '') : (F.rank || ''),
       'Select one option:': F.ageMode === 'exact' ? 'Give exact age' : 'Select an age category (Open / Junior / Vet)'
@@ -495,7 +513,7 @@
       Object.assign(F, { fam: K.family(r), lift: r.lift, dur: r.dur, durPick: r.dur, kb: r.kb, reps: r.unit === 'reps' ? r.score : '', g: r.g, nat: r.nat, club: r.club, coach: r.coach,
         first: parts.shift(), last: parts.join(' '), bw: r.bw, bwMode: r.bwop === '=' ? 'actual' : 'class', bwop: r.bwop === '>' ? '>' : '<', year: r.year, comp: r.comp,
         set: r.set === 'Test set' ? 'Test set' : r.set === 'National' ? 'National level competition' : r.set === 'Online' ? 'Online competition' : 'International level competition',
-        fed: r.fed, video: r.video ? r.video[0] : '', age: r.age, ageMode: r.age ? 'exact' : 'group', ageGroup: r.ag === 'Vet' ? 'Vet' : r.ag === 'Junior' ? 'Junior' : 'Adult / Open', info: 'Correction to result ' + r.id + '. ' });
+        fed: r.fed, video: r.video ? r.video[0] : '', video2: r.video && r.video[1] ? r.video[1] : '', age: r.age, ageMode: r.age ? 'exact' : 'group', ageGroup: r.ag === 'Vet' ? 'Vet' : r.ag === 'Junior' ? 'Junior' : 'Adult / Open', info: 'Correction to result ' + r.id + '. ' });
     }
     render();
   });

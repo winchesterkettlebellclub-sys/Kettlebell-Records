@@ -21,7 +21,7 @@
     PEN: ['Pentathlon', 'Pentathlon', 1], DPEN: ['Double Bell Pentathlon', 'Pentathlon', 2],
     LCPP: ['Long Cycle Push Press', 'Push Press', 2], DSPP: ['Double Strict Push Press', 'Push Press', 2]
   };
-  KBR.FAMILIES = ['Long Cycle', 'Jerk', 'Snatch', 'Biathlon', 'Half Snatch', 'Pentathlon', 'Push Press', 'Marathlon'];
+  KBR.FAMILIES = ['Long Cycle', 'Jerk', 'Snatch', 'Biathlon', 'Half Snatch', 'Pentathlon', 'Push Press'];
   KBR.RANKS = { MSWC: 'Master of Sport World Class', MSIC: 'Master of Sport International Class', MS: 'Master of Sport',
     CMS: 'Candidate for Master of Sport', 'Rank 1': '1st Rank', 'Rank 2': '2nd Rank', 'Rank 3': '3rd Rank', 'World Record': 'World Record' };
   KBR.RANK_ORDER = ['MSWC', 'MSIC', 'MS', 'CMS', 'World Record', 'Rank 1', 'Rank 2', 'Rank 3'];
@@ -145,6 +145,16 @@
     }
     return '';
   };
+  // every video a result has (a biathlon may have one for the jerks and one for the snatches), each labelled
+  KBR.videosHTML = function (r) {
+    var v = r.video || [];
+    if (v.length < 2) return KBR.videoHTML(r);
+    return '<div style="display:grid;gap:.8rem">' + v.map(function (u, i) {
+      var id = (u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/) || [])[1];
+      var label = (r.vlabels && r.vlabels[i]) || 'Video ' + (i + 1);
+      return '<div><span class="eyebrow">' + esc(label) + '</span>' + KBR.videoHTML({ yt: id, video: [u], kb: r.kb, name: r.name }) + '</div>';
+    }).join('') + '</div>';
+  };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.video-box[data-yt] .play');
     if (!b) return;
@@ -233,7 +243,6 @@
     f('Anti-doping', r.dope === 'yes' ? 'In place' : '');
     f('Notes', esc(r.info));
     f('Results table', r.table ? '<a href="' + esc(r.table) + '" target="_blank" rel="noopener">Open ↗</a>' : '');
-    if (r.video && r.video.length > 1) f('More video', r.video.slice(1).map(function (v, i) { return '<a href="' + esc(v) + '" target="_blank" rel="noopener">Video ' + (i + 2) + ' ↗</a>'; }).join(' '));
 
     // position in its category
     var cat = KBR.catKey(r), peers = D.results.filter(function (x) { return KBR.catKey(x) === cat && KBR.trusted(x); }).sort(function (a, b) { return b.score - a.score; });
@@ -248,7 +257,7 @@
     drawer.innerHTML =
       '<div class="drawer-top"><b>' + esc(KBR.liftLabel(r)) + '</b><button type="button" aria-label="Close">×</button></div>' +
       '<div class="drawer-body">' +
-      KBR.videoHTML(r) +
+      KBR.videosHTML(r) +
       '<div><span class="eyebrow">' + esc([KBR.liftLabel(r), KBR.bellsLabel(r)].filter(Boolean).join(' · ')) + '</span>' +
       '<h2><a href="' + href + '">' + esc(r.name) + '</a></h2>' +
       '<div class="feat-score" style="margin-top:.6rem">' + KBR.kb(r.kb, 'kb-lg') + '<div><span class="big num">' + KBR.fmt(r.score) + '</span> <span class="unit">' + KBR.unit(r) + '</span></div></div></div>' +
