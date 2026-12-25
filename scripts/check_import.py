@@ -35,8 +35,9 @@ def main(path):
         k = (B.name_key(r["name"]), r["lift"], r.get("dur"), r.get("kb"), r["score"])
         twin = [x for x in have.get(k, []) if not x.get("year") or not r.get("year") or x.get("year") == r.get("year")]
         if twin: dup_site.append(label + f"  (already on the site: sheet row {twin[0]['row']})"); continue
-        if k in seen: dup_file.append(label + f"  (same as line {seen[k]})"); continue
-        seen[k] = n
+        kf = k + (r.get("year"),)
+        if kf in seen: dup_file.append(label + f"  (same as line {seen[kf]})"); continue
+        seen[kf] = n
         if r.get("flags"): flagged.append(label + "  -> " + r["flags"][0][1])
         ok.append(r)
         for m in missing:
