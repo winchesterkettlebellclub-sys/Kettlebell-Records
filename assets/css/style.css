@@ -648,3 +648,4 @@ h3 > .fedtag, .rk-lhead .fedtag { font-size: 1rem; }
 @media (prefers-color-scheme: dark) { .lf-kbfield .kb-pick .lf-any[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #17191c; } }
 @media (max-width: 480px) { .lf-kbfield .kb-pick .lf-any { flex: 1 0 100%; margin-bottom: .4rem; } }
 .lf-with { display: inline-flex; align-items: center; gap: .25rem; min-width: 1.6rem; }
+#lf-feds [aria-pressed="true"]:not([data-v=""])::before, #lf-durs [aria-pressed="true"]:not([data-v=""])::before { content: "✓" / ""; }

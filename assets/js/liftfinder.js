@@ -11,7 +11,8 @@
   var NAMES = { LC: 'Double Long Cycle', OALC: 'One Arm Long Cycle', J: 'Double Jerk', OAJ: 'One Arm Jerk', SN: 'Snatch', OAHS: 'One Arm Half Snatch', DHS: 'Double Half Snatch',
     DSPP: 'Double Strict Push Press', LCPP: 'Double Long Cycle Push Press', BI: 'Biathlon', PEN: 'Pentathlon', DPEN: 'Double Bell Pentathlon' };
   var ORDER = ['LC', 'OALC', 'J', 'OAJ', 'SN', 'BI', 'OAHS', 'DHS', 'LCPP', 'DSPP', 'PEN', 'DPEN'];
-  var S = { g: 'M', age: 35, bw: 80, kb: 0, feds: { IUKL: 1, WKSF: 1, IKMF: 1, IKO: 1 }, durs: { '10': 1, '5': 1, '30': 1, '60': 1, pen: 1 }, nb: 0 };
+  var S = { g: 'M', age: 35, bw: 80, kb: 0, feds: {}, durs: {}, nb: 0 };
+  function picked(state, v) { return !Object.keys(state).length || !!state[v]; }   // nothing picked = all
   var STD = [8, 12, 16, 20, 24, 28, 32, 40];   // points tables take 2kg steps too: targets are listed for these
   var T = [], R = [], E = [], TECH = {}, OPEN = {};   // OPEN: the lifts unfolded, kept while the answers above change
 
@@ -75,7 +76,7 @@
     // group the tables that apply by lift
     var groups = {};
     T.forEach(function (t) {
-      if (t.g !== S.g || !S.feds[t.fed] || !S.durs[durKey(t)]) return;
+      if (t.g !== S.g || !picked(S.feds, t.fed) || !picked(S.durs, durKey(t))) return;
       if (S.nb && t.nb !== S.nb) return;
       if (!ageOk(t, age)) return;
       var key = t.lift + '|' + (t.dur || '');
@@ -158,7 +159,7 @@
     sum.innerHTML = cards.length ? '<p><strong>' + cards.length + ' lift' + (cards.length === 1 ? '' : 's') + '</strong> you can enter, ' + total + ' ways across ' + Object.keys(fedCount).length + ' federation' + (Object.keys(fedCount).length === 1 ? '' : 's') + '.' +
       ' ' + (cards.length > 1 ? 'Choose one to see its rank targets, best results and next events.' : '') +
       (age < 16 ? ' Young lifters: only IUKL publishes youth rank tables; every federation has junior categories, usually with lighter bells, so check the event’s rules.' : '') + '</p>' :
-      '<p class="muted">Nothing matches. Try a heavier bell, more set lengths or more federations.</p>';
+      '<p class="muted">Nothing matches. Try a heavier bell, or set the federations and set lengths back to All.</p>';
     out.innerHTML = cards.map(function (c) {
       return '<details class="card lf-lift" data-key="' + esc(c.key) + '"' + (OPEN[c.key] || cards.length === 1 ? ' open' : '') + '>' + c.html;
     }).join('');
@@ -169,10 +170,22 @@
       var el = document.getElementById(id);
       el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); cb(b.getAttribute('data-v')); });
     }
+    // "All" is on until something is picked. Picking one shows only that one; pick more to add them.
     function chipset(id, items, state) {
       var el = document.getElementById(id);
-      el.innerHTML = items.map(function (x) { var v = Array.isArray(x) ? x[0] : x, lbl = Array.isArray(x) ? x[1] : x; return '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + !!state[v] + '">' + lbl + '</button>'; }).join('');
-      el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('data-v'), on = !state[v]; if (on) state[v] = 1; else delete state[v]; b.setAttribute('aria-pressed', on); render(); });
+      items = items.map(function (x) { return Array.isArray(x) ? x : [x, x]; });
+      el.setAttribute('role', 'group');
+      el.innerHTML = [['', 'All']].concat(items).map(function (x) { return '<button type="button" class="chip" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+      function paint() { el.querySelectorAll('button').forEach(function (b) { var v = b.getAttribute('data-v'); b.setAttribute('aria-pressed', v ? !!state[v] : !Object.keys(state).length); }); }
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var v = b.getAttribute('data-v');
+        if (v && !state[v]) state[v] = 1; else if (v) delete state[v];
+        // "All", or every one picked: back to "All"
+        if (!v || Object.keys(state).length === items.length) Object.keys(state).forEach(function (k) { delete state[k]; });
+        paint(); render();
+      });
+      paint();
     }
     function bells() {
       var ks = S.g === 'M' ? [12, 16, 20, 24, 28, 32, 40] : [8, 12, 16, 20, 24, 28];
