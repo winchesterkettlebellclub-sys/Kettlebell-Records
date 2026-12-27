@@ -16,6 +16,10 @@
  *    twice. The spare copy is marked "Hold - duplicate of row N"; the row with more details is kept.
  *  - Certificates and photos go to a private Drive folder and the "Ranked athletes" tab as "Pending".
  *    Set Status to "Approved" and the files are shared so the website can show them.
+ *  - Competition calendar: the "Events" tab holds the calendar shown on the website (publish it as CSV too).
+ *    Events sent in from the website arrive with "Hold - new event" in Site status: check them, then clear
+ *    the cell or type OK and they appear. Everything on the Events tab is public: the sender's email goes to
+ *    the private tab instead.
  *  - Lifters' email addresses go on the "Private - contact details" tab. NEVER publish that tab.
  *
  * HOW TO SET IT UP (about 10 minutes, once)
@@ -39,6 +43,7 @@ var SETTINGS = {
   importTab: 'Import',
   importLogTab: 'Import log',
   privateTab: 'Private - contact details',
+  eventsTab: 'Events',
   uploadsFolder: 'Kettlebell Sport Records uploads',
   notifyEmail: '',           // gets a short note of every submission and of nightly duplicates ('' for none)
   holdFlagged: true,         // true: results that fail the sense checks wait for you
@@ -61,6 +66,10 @@ var CEILING = { 'double long cycle': [19, 14], 'one arm long cycle': [21, 19], '
   'one arm snatch': [33, 31], 'double snatch': [22, 19], 'one arm half snatch': [31, 27], 'double half snatch': [17, 16],
   'double long cycle push press': [15, 13], 'double strict push press': [17, 14] };
 var IMPORT_EXTRA = ['Source'];
+var EVENT_HEADERS = ['Site status', 'Event name', 'Start date', 'End date', 'Date status', 'Level', 'Federation', 'Venue', 'Town or city',
+  'Country', 'Lifts', 'Lift codes', 'Entry fees', 'Entry closes', 'Event link', 'Entry link', 'Organiser', 'Received', 'Submitted via'];
+var EVENT_LEVELS = ['International championship', 'International competition', 'National championship', 'Domestic competition', 'Online competition'];
+var EVENT_DATE_STATUS = ['Confirmed', 'Provisional', 'Postponed', 'Cancelled'];
 
 /* ------------------------------------------------------------------ setup and menu */
 
@@ -76,6 +85,13 @@ function setup() {
     .filter(function (h) { return !/^(timestamp|result number|duplicate check|site status|submitted via)$/i.test(String(h).trim()) && String(h).trim(); });
   tab_(SETTINGS.importTab, IMPORT_EXTRA.concat(heads));
   tab_(SETTINGS.importLogTab, ['When', 'Source', 'Added', 'Held for checking', 'Skipped as duplicates', 'Details']);
+  var ev = tab_(SETTINGS.eventsTab, EVENT_HEADERS);
+  var eh = headers_(ev);
+  [['level', EVENT_LEVELS], ['date status', EVENT_DATE_STATUS]].forEach(function (x) {
+    var c = eh.indexOf(x[0]) + 1;
+    if (c) ev.getRange(2, c, ev.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(x[1], true).setAllowInvalid(true).build());
+  });
+  ev.getRange('C:D').setNumberFormat('yyyy-mm-dd'); ev.getRange('N:N').setNumberFormat('yyyy-mm-dd');
   var p = tab_(SETTINGS.privateTab, ['Received', 'Name', 'Email', 'About', 'Sheet row']);
   p.setTabColor('#d7262e');
   folder_();
@@ -106,7 +122,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    return json_(data.type === 'info' ? addInfo_(data) : addResult_(data));
+    return json_(data.type === 'info' ? addInfo_(data) : data.type === 'event' ? addEvent_(data) : addResult_(data));
   } catch (err) {
     return json_({ ok: false, error: 'The sheet couldn’t be updated. Please try again later.' });
   } finally {
@@ -163,6 +179,28 @@ function addResult_(data) {
 }
 
 /** A lifter (or coach…) fills gaps in a result from the website. Waits on the Additional info tab. */
+/** An event sent in from the website's calendar page: added to the Events tab, held until you check it. */
+function addEvent_(data) {
+  var e = data.event || {};
+  var name = String(e.name || '').trim(), start = String(e.start || '').trim();
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(start)) return { ok: false, error: 'An event name and start date are needed.' };
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(SETTINGS.eventsTab) || tab_(SETTINGS.eventsTab, EVENT_HEADERS);
+  var heads = headers_(sh);
+  var clean = function (v) { return String(v == null ? '' : v).replace(/^[=+\-@]/, "'$&").slice(0, 500); };   // never a formula
+  var vals = { 'site status': 'Hold - new event', 'event name': name, 'start date': start, 'end date': e.end, 'date status': e.dateStatus || 'Confirmed',
+    'level': e.level, 'federation': e.fed, 'venue': e.venue, 'town or city': e.town, 'country': e.country, 'lifts': e.lifts,
+    'lift codes': e.codes, 'entry fees': e.fees, 'entry closes': e.closes, 'event link': e.link, 'entry link': e.entry,
+    'organiser': e.org, 'received': new Date(), 'submitted via': 'Website' };
+  var row = heads.map(function (h) { var v = vals[h]; return v instanceof Date ? v : clean(v); });
+  sh.appendRow(row);
+  var r = sh.getLastRow();
+  var c = data.contact || {};
+  if (c.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), clean(c.name), clean(c.email), 'Event: ' + clean(name), SETTINGS.eventsTab + ' row ' + r]);
+  notify_('New event for the calendar: ' + name, name + ' (' + start + ')\nIt is on hold on the Events tab, row ' + r + '. Clear "Site status" or type OK to show it.');
+  return { ok: true, status: 'held' };
+}
+
 function addInfo_(data) {
   var f = data.fields || {};
   var ss = SpreadsheetApp.getActive();

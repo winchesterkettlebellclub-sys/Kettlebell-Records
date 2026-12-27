@@ -80,6 +80,23 @@ time, kettlebell and score, in the same year (or with the year missing from one)
   typed into the reps box. The limits sit well above the best real paces, so genuine record holders aren't caught.
   Long marathons (Andreas Jakobsen's extreme sets) are fine.
 
+## Competition calendar (Events tab)
+
+The Calendar page and the Lift finder's "Next events" come from an **Events** tab in the results Google Sheet.
+
+**Setting it up (once)**
+1. Paste the new `apps-script/Code.gs` into Extensions › Apps Script, Save, choose **setup** and Run (it adds the Events tab, with drop-down lists for Level and Date status). Then Deploy › Manage deployments › pencil › Version: **New version** › Deploy, so the website's "Add an event" form works.
+2. Fill the tab: open `import/EVENTS-SEED.csv`, select everything except the heading row, copy, and paste it into the Events tab under its headings (or File › Import › Upload › "Append to current sheet").
+3. File › Share › Publish to web: choose the **Events** tab, **Comma-separated values (.csv)**, Publish, copy the link.
+4. On GitHub: Settings › Secrets and variables › Actions › **Variables** tab › New repository variable: name `EVENTS_CSV_URL`, value the link. The next refresh (within 30 minutes, or Actions › Update results data › Run workflow) updates `data/events.json`.
+
+**Looking after it**
+- One row per event. **Everything on the Events tab is public**, so don't put private notes there.
+- Site status: blank or OK = shown; anything starting "Hold" = hidden. Events sent in from the website arrive as "Hold - new event": check them, then clear the cell. The sender's email goes on the private tab.
+- Date status "Provisional" shows the month only: put the 1st of the month as the start date until the dates are known.
+- **Lift codes** tell the Lift finder which lifts an event offers, separated by spaces: `LC10 OALC10 J10 OAJ10 SN10 SN12 BI`, `OAJ30 OALC30 SN30 OAHS30 J30 LC30 DHS30`, `OAJ60 OALC60 SN60 OAHS60`, `OAHS10 DHS10 DSPP10 LCPP10` (IKMF Games), `LC5 J5 SN5`, `PEN DPEN`, or `ALL`. Leave it empty if the lifts aren't announced yet: the Lift finder then says so.
+- Past events move to "Past events" by themselves.
+
 ## Showing the records on another site (e.g. the EKA website)
 
 ```html

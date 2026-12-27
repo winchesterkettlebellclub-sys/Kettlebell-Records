@@ -530,11 +530,77 @@ def drive_image(link):
     if m: return f"https://drive.google.com/thumbnail?id={m.group(1)}&sz=w1200"
     return link if link.startswith(("http", "assets/")) else ""
 
+
+# ---------------------------------------------------------------- competition calendar ("Events" tab)
+EVENT_LEVELS = ["International championship", "International competition", "National championship", "Domestic competition", "Online competition"]
+LIFT_CODES = {"LC", "OALC", "J", "OAJ", "SN", "OAHS", "DHS", "LCPP", "DSPP", "BI", "PEN", "DPEN", "ALL"}
+
+def parse_event_date(v):
+    """'2027-02-27', '27/02/2027', '27/2/27', '2027-02-27 00:00:00' -> 'YYYY-MM-DD' (or '')."""
+    s = str(v or "").strip()
+    if not s: return ""
+    m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})", s)
+    if m: y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.match(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})", s)
+        if not m: return ""
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if y < 100: y += 2000
+    try: return datetime(y, mo, d).strftime("%Y-%m-%d")
+    except ValueError: return ""
+
+def build_events(rows):
+    """Rows of the Events tab -> list of events for data/events.json. Rows on hold or without a name/date are left out."""
+    if not rows: return []
+    head = [h.strip().lower() for h in rows[0]]
+    def col(*names):
+        for n in names:
+            if n in head: return head.index(n)
+        return None
+    C = {k: col(*v) for k, v in {
+        "status": ["site status"], "name": ["event name"], "start": ["start date"], "end": ["end date"], "dstatus": ["date status"],
+        "level": ["level"], "fed": ["federation", "federation or series"], "venue": ["venue"], "town": ["town or city"],
+        "country": ["country"], "lifts": ["lifts", "lifts / events"], "codes": ["lift codes"], "fees": ["entry fees", "entry fees (short summary)"],
+        "closes": ["entry closes", "registration closes"], "link": ["event link"], "entry": ["entry link"], "org": ["organiser"]}.items()}
+    out = []
+    for r in rows[1:]:
+        g = lambda k: (r[C[k]].strip() if C[k] is not None and C[k] < len(r) else "")
+        st = g("status").lower()
+        if st.startswith("hold") or st.startswith("reject") or st.startswith("no"): continue
+        name, start = g("name"), parse_event_date(g("start"))
+        if not name or not start: continue
+        codes = sorted({c for c in re.split(r"[\s,;]+", g("codes").upper()) if re.match(r"^(" + "|".join(sorted(LIFT_CODES, key=len, reverse=True)) + r")(\d+)?$", c)})
+        e = {"name": name, "start": start, "end": parse_event_date(g("end")) or start, "status": g("dstatus") or "Confirmed",
+             "level": g("level") if g("level") in EVENT_LEVELS else (g("level") or "Domestic competition"), "fed": g("fed"),
+             "venue": g("venue"), "town": g("town"), "country": g("country"), "lifts": g("lifts"), "codes": codes,
+             "fees": g("fees"), "closes": parse_event_date(g("closes")), "link": g("link"), "entry": g("entry"), "org": g("org")}
+        out.append({k: v for k, v in e.items() if v not in ("", [], None)})
+    out.sort(key=lambda e: (e["start"], e["name"]))
+    return out
+
+def write_events(rows):
+    events = build_events(rows)
+    path = os.path.join(OUT, "events.json")
+    try:
+        with open(path, encoding="utf-8") as f: old = json.load(f).get("events")
+    except (OSError, ValueError): old = None
+    if old == events: return False
+    os.makedirs(OUT, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"meta": {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "count": len(events)}, "events": events},
+                  f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(events)} events written")
+    return True
+
 def main():
     global OUT
     args = sys.argv[1:]
     if "--out" in args:          # write the JSON somewhere else (the EKA website uses this)
         OUT = os.path.abspath(args[args.index("--out") + 1])
+    if "--events-csv" in args:   # build data/events.json from a local copy of the Events tab, then stop
+        with open(args[args.index("--events-csv") + 1], encoding="utf-8-sig") as f:
+            write_events(list(csv.reader(f)))
+        return
     if "--xlsx" in args:
         path = args[args.index("--xlsx") + 1]
         rows = rows_from_xlsx(path, "Form responses 1")
@@ -588,6 +654,14 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             json.dump({"meta": meta, key: data}, f, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(meta), f"{len(athletes)} ranked athletes", "changed" if changed else "no change")
+    eurl = os.environ.get("EVENTS_CSV_URL", "").strip()
+    if eurl and "--xlsx" not in args:
+        try:
+            erows = rows_from_csv_url(eurl)
+            if erows and any("event name" in h.strip().lower() for h in erows[0]): write_events(erows)
+            else: print("WARNING: EVENTS_CSV_URL doesn't look like the Events tab (no 'Event name' column): calendar not updated.")
+        except Exception as e:
+            print(f"WARNING: couldn't download the Events tab ({e}): calendar not updated.")
 
 if __name__ == "__main__":
     main()
