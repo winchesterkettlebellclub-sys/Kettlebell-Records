@@ -60,6 +60,7 @@ repository with *Contents: read and write*, add it in Apps Script under **Projec
 | Add a results table or record sheet | Send it to Claude, then import the file Claude gives you: see `import/HOW-TO-IMPORT.md`. |
 | A lifter fills in a missing video, club, bodyweight… | It waits on the **Additional info** tab. Set Status to `Approved`: the blank cells of that result's row are filled in (filled cells are never overwritten). |
 | A result is wrong | Fix it in **Form responses 1**. The site updates within 30 minutes (its link stays the same). |
+| A correction comes in | It arrives as a held row of its own, and the email lists what changed. Type `OK` in its **Site status** cell: the changes are copied into the original row, and the correction's row stays on Hold. Old values are kept on the **Corrections log** tab (don't edit that tab or publish it). |
 | Hide a result | Type `Hold` in its **Site status** cell. |
 | A result is marked “Check” but it's right | Type `OK` in its **Site status** cell. |
 | A held submission is fine | Clear the **Site status** cell (or type `OK`). |

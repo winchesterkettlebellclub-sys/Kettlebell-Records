@@ -24,6 +24,7 @@
 
   var F = { step: 0, year: new Date().getFullYear(), set: '', ageMode: 'exact', bwMode: 'class', bwop: '<', pent: {} };
   var D = null;
+  var FIX = K.qs('fix') || '', WAS = null, FIXROW = null;   // correcting a result: its id, the form as first filled in, its row
   try { var saved = JSON.parse(localStorage.getItem('kbr-lifter') || 'null'); if (saved) Object.assign(F, saved); } catch (e) {}
   if (K.qs('name')) { var nm = K.qs('name').split(' '); F.first = nm.shift(); F.last = nm.join(' '); }
   if (location.hash === '#rank') F.wantRank = true;
@@ -293,7 +294,7 @@
   }
 
   function render(focusSel) {
-    var fixId = K.qs('fix'), fixR = fixId && D && D.byId[fixId];
+    var fixR = FIX && D && D.byId[FIX];
     var body = [stepLift, stepResult, stepLifter, stepEvent, stepReview][F.step]();
     root.innerHTML = (fixR ? '<div class="warn" style="margin-bottom:1rem"><strong>Reporting a correction</strong>Fill in the result as it should be. We’ll replace this entry once a volunteer has checked it: ' + esc(fixR.name + ', ' + K.liftLabel(fixR) + ', ' + K.fmt(fixR.score) + ' ' + K.unit(fixR) + (fixR.year ? ', ' + fixR.year : '')) + '.</div>' : '') +
       '<ol class="steps">' + STEPS.map(function (s, i) { return '<li class="' + (i === F.step ? 'on' : i < F.step ? 'done' : '') + '">' + (i + 1) + '. ' + s + '</li>'; }).join('') + '</ol>' +
@@ -409,7 +410,7 @@
       if (single(F.lift) && !isBi(F.lift)) { p['Hand changes'] = F.hc; if (F.hcm) p['Hand change method (if known)'] = F.hcm; }
     }
     var c = check();
-    return { row: p, email: F.email || '', fix: K.qs('fix') || '', confirmed: !!F.confirm, checks: c.msgs.filter(function (m) { return m.t === 'bad'; }).map(function (m) { return m.h.replace(/<[^>]+>/g, ''); }),
+    return { row: p, email: F.email || '', fix: FIX, fixRow: FIXROW, was: WAS, confirmed: !!F.confirm, checks: c.msgs.filter(function (m) { return m.t === 'bad'; }).map(function (m) { return m.h.replace(/<[^>]+>/g, ''); }),
       cert: F.cert ? { name: F.cert.name, type: F.cert.type, data: F.cert.data } : null,
       photo: F.photo && F.photoOk ? { name: F.photo.name, type: F.photo.type, data: F.photo.data } : null,
       website: F.website || '' };
@@ -479,7 +480,7 @@
     if (e.target.closest('[data-back]')) { F.step = Math.max(0, F.step - 1); render(); return; }
     if (e.target.closest('[data-send]')) { send(); return; }
     var cf = e.target.closest('[data-clearfile]'); if (cf) { e.preventDefault(); F[cf.getAttribute('data-clearfile')] = null; render(); return; }
-    if (e.target.closest('[data-again]')) { var keep = {}; ['first', 'last', 'g', 'nat', 'club', 'coach', 'bwMode', 'bwop', 'bw', 'ageMode', 'age', 'ageGroup', 'vetMin', 'junMax', 'year', 'set', 'comp', 'fed'].forEach(function (k) { keep[k] = F[k]; }); F = Object.assign({ step: 0, pent: {} }, keep); render(); return; }
+    if (e.target.closest('[data-again]')) { var keep = {}; ['first', 'last', 'g', 'nat', 'club', 'coach', 'bwMode', 'bwop', 'bw', 'ageMode', 'age', 'ageGroup', 'vetMin', 'junMax', 'year', 'set', 'comp', 'fed'].forEach(function (k) { keep[k] = F[k]; }); F = Object.assign({ step: 0, pent: {} }, keep); FIX = ''; WAS = FIXROW = null; render(); return; }
     var ct = e.target.closest('[data-copytext]'); if (ct) { navigator.clipboard && navigator.clipboard.writeText(ct.getAttribute('data-copytext')).then(function () { ct.textContent = 'Copied ✓'; }); }
   });
   root.addEventListener('input', function (e) {
@@ -507,13 +508,19 @@
   render();
   K.load().then(function (d) {
     D = d;
-    var fix = K.qs('fix'), r = fix && D.byId[fix];
+    var r = FIX && D.byId[FIX];
     if (r && F.step === 0 && !F.lift) {
       var parts = r.name.split(' ');
       Object.assign(F, { fam: K.family(r), lift: r.lift, dur: r.dur, durPick: r.dur, kb: r.kb, reps: r.unit === 'reps' ? r.score : '', g: r.g, nat: r.nat, club: r.club, coach: r.coach,
         first: parts.shift(), last: parts.join(' '), bw: r.bw, bwMode: r.bwop === '=' ? 'actual' : 'class', bwop: r.bwop === '>' ? '>' : '<', year: r.year, comp: r.comp,
         set: r.set === 'Test set' ? 'Test set' : r.set === 'National' ? 'National level competition' : r.set === 'Online' ? 'Online competition' : 'International level competition',
-        fed: r.fed, video: r.video ? r.video[0] : '', video2: r.video && r.video[1] ? r.video[1] : '', age: r.age, ageMode: r.age ? 'exact' : 'group', ageGroup: r.ag === 'Vet' ? 'Vet' : r.ag === 'Junior' ? 'Junior' : 'Adult / Open', info: 'Correction to result ' + r.id + '. ' });
+        fed: r.fed, video: r.video ? r.video[0] : '', video2: r.video && r.video[1] ? r.video[1] : '', age: r.age, ageMode: r.age ? 'exact' : 'group', ageGroup: r.ag === 'Vet' ? 'Vet' : r.ag === 'Junior' ? 'Junior' : 'Adult / Open', info: r.info || '', table: r.table || '', vetMin: r.ag === 'Vet' ? r.agb : F.vetMin, junMax: r.ag === 'Junior' ? r.agb : '' });
+      if (r.hc) F.hc = /multi/i.test(r.hc) ? 'Multi-switch' : /arm only/i.test(r.hc) ? 'One arm only (left arm only or right arm only)' : /one hand/i.test(r.hc) ? 'One Hand Change' : '';
+      if (F.hc && r.hcm) F.hcm = r.hcm;
+      if (r.parts && isBi(r.lift)) { var pv = Object.keys(r.parts).map(function (k) { return r.parts[k]; }); F.jerk = pv[0]; F.snatch = pv[1]; }
+      if (r.pent && r.pent.length === PENT.length) r.pent.forEach(function (x, i) { F.pent[PENT[i][1] + 'kb'] = x[1]; F.pent[PENT[i][1]] = x[2]; });
+      // What the form says before anything is changed: only the differences are copied to the original result
+      WAS = payload().row; FIXROW = r.row;
     }
     render();
   });

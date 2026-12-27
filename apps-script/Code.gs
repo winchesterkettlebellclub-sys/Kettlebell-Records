@@ -7,6 +7,9 @@
  *    added twice: any new details it brings (video, club…) go to "Additional info" instead.
  *  - Sense checks: results that fail them (e.g. IKMF points typed as reps) and corrections get
  *    "Hold - ..." in the "Site status" column and stay off the website until you clear the cell or type OK.
+ *  - Corrections: a correction arrives as a held row of its own. Type OK in its Site status and the changed
+ *    details are copied into the ORIGINAL result's row; the correction's row then stays on Hold. What changed,
+ *    with the old values, is kept on the "Corrections log" tab.
  *  - Additional info: lifters can fill gaps in a result (video, club, bodyweight…) from the website. Their
  *    suggestions wait on the "Additional info" tab. Set Status to "Approved" and the blank cells of that
  *    result's row are filled in for you.
@@ -43,6 +46,7 @@ var SETTINGS = {
   importTab: 'Import',
   importLogTab: 'Import log',
   privateTab: 'Private - contact details',
+  correctionsTab: 'Corrections log',
   eventsTab: 'Events',
   uploadsFolder: 'Kettlebell Sport Records uploads',
   notifyEmail: 'winchesterkettlebellclub@gmail.com',           // gets a short note of every submission and of nightly duplicates ('' for none)
@@ -66,6 +70,9 @@ var CEILING = { 'double long cycle': [19, 14], 'one arm long cycle': [21, 19], '
   'one arm snatch': [33, 31], 'double snatch': [22, 19], 'one arm half snatch': [31, 27], 'double half snatch': [17, 16],
   'double long cycle push press': [15, 13], 'double strict push press': [17, 14] };
 var IMPORT_EXTRA = ['Source'];
+var CORRECTION_HEADERS = ['Status', 'Received', 'Lifter', 'Correction row', 'Original row', 'Result ID', 'Changes (old → new)', 'Applied on', 'For the script: don\'t edit'];
+// A correction can never change these columns
+var CORRECTION_NEVER = /^(timestamp|result number|duplicate check|site status|submitted via|record ratified.*|ratified by.*)$/;
 var EVENT_HEADERS = ['Site status', 'Event name', 'Start date', 'End date', 'Date status', 'Level', 'Federation', 'Venue', 'Town or city',
   'Country', 'Lifts', 'Lift codes', 'Entry fees', 'Entry closes', 'Event link', 'Entry link', 'Organiser', 'Received', 'Submitted via'];
 var EVENT_LEVELS = ['International championship', 'International competition', 'National championship', 'Domestic competition', 'Online competition'];
@@ -181,6 +188,9 @@ function addResult_(data) {
   else if (problems.length && SETTINGS.holdFlagged) status = 'Hold - check: ' + problems[0].slice(0, 120);
   var rowNum = appendResult_(sh, row, status, 'Website');
 
+  var fix = data.fix ? recordCorrection_(sh, data, row, rowNum, name) : null;
+  if (fix) status = fix.status;
+
   if (data.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), name, String(data.email).slice(0, 200), row['Lift'], rowNum]);
 
   var cert = saveFile_(data.cert, name + ' - certificate'), photo = saveFile_(data.photo, name + ' - photo');
@@ -190,10 +200,10 @@ function addResult_(data) {
       row['Lift'] + (row['Duration (minutes)'] ? ' ' + row['Duration (minutes)'] + "'" : ''), row['Year (for this result)'] || '',
       cert ? cert.getUrl() : '', photo ? photo.getUrl() : '', photo ? 'Yes' : '', '', rowNum]);
   }
-  notify_((status ? '[Check] ' : '') + 'New result: ' + name + ', ' + row['Lift'],
+  notify_((status ? '[Check] ' : '') + (fix ? 'Correction: ' : 'New result: ') + name + ', ' + row['Lift'],
     name + '\n' + row['Lift'] + (row['Duration (minutes)'] ? ', ' + row['Duration (minutes)'] + ' min' : '') + ', ' + (row['Weight of each kettlebell (kg)'] || '') + 'kg\n' +
     'Reps: ' + (row['Reps'] || [row['Jerk reps'], row['Snatch reps']].filter(String).join(' + ')) + '\n' +
-    (status ? '\n' + status + '\nClear the Site status cell (row ' + rowNum + ') or type OK to publish it.\n' : '') +
+    (fix ? '\n' + fix.message + '\n' : status ? '\n' + status + '\nClear the Site status cell (row ' + rowNum + ') or type OK to publish it.\n' : '') +
     (cert || photo ? '\nA certificate or photo is waiting on the "' + SETTINGS.athletesTab + '" tab.\n' : ''));
   if (!status) refreshSite_();
   return { ok: true, status: status ? 'held' : 'live', row: rowNum };
@@ -248,9 +258,10 @@ function addInfo_(data) {
 
 /* ------------------------------------------------------------------ approving */
 
-/** Runs on every edit: approving a certificate, photo or additional info puts it into effect. */
+/** Runs on every edit: approving a certificate, photo, additional info or correction puts it into effect. */
 function onEditApprove(e) {
   var sh = e.range.getSheet();
+  if (sh.getName() === SETTINGS.resultsTab) { correctionApproved_(e, sh); return; }
   if (e.range.getColumn() !== 1 || e.range.getRow() < 2) return;
   var approved = String(e.value || '').toLowerCase() === 'approved';
   if (sh.getName() === SETTINGS.athletesTab) {
@@ -309,6 +320,160 @@ function applyInfoRow_(infoSheet, r) {
   infoSheet.getRange(r, 1).setValue('Applied');
   if (skipped.length) infoSheet.getRange(r, INFO_HEADERS.indexOf('Note') + 1).setValue((info['Note'] ? info['Note'] + ' | ' : '') + 'Already filled, not changed: ' + skipped.join(', '));
 }
+
+/* ------------------------------------------------------------------ corrections */
+
+/** A correction has arrived as row rowNum: find the original, note what the lifter changed, and log it.
+ *  data.was = the form as it was filled in from the website before the lifter changed anything. */
+function recordCorrection_(sh, data, row, rowNum, name) {
+  var heads = headers_(sh), was = data.was, statusCol = ensureColumn_(sh, 'Site status');
+  var origRow = was && typeof was === 'object' ? findOriginal_(sh, was, Number(data.fixRow), rowNum) : 0;
+  if (!origRow) {
+    return { status: 'Hold - correction to result ' + String(data.fix).slice(0, 12),
+      message: 'This is a correction, but the original result couldn’t be matched. Edit the original row by hand and leave the correction (row ' + rowNum + ') on Hold.' };
+  }
+  var changed = {}, now = byHeading_(row), before = byHeading_(was);
+  heads.forEach(function (h) {
+    if (!h || CORRECTION_NEVER.test(h) || !(h in now || h in before)) return;
+    if (!sameValue_(now[h], before[h])) changed[h] = now[h] == null ? '' : now[h];
+  });
+  var orig = resultRow_(sh, origRow), text = changesText_(heads, orig, changed);
+  var log = tab_(SETTINGS.correctionsTab, CORRECTION_HEADERS);
+  log.appendRow(['Waiting', new Date(), plain_(name), rowNum, origRow, plain_(String(data.fix).slice(0, 12)), plain_(text || 'No changes'), '',
+    JSON.stringify({ correction: rowKey_(resultRow_(sh, rowNum)), original: rowKey_(orig), changed: changed })]);
+  var status = 'Hold - correction to row ' + origRow;
+  sh.getRange(rowNum, statusCol).setValue(status);
+  return { status: status, message: 'Correction to row ' + origRow + ':\n' + (text || 'No changes') +
+    '\n\nTo accept it, type OK in Site status on row ' + rowNum + '. Row ' + origRow + ' is then updated for you.\nTo turn it down, leave row ' + rowNum + ' on Hold.' };
+}
+
+/** Someone edited the results tab. If a correction's Site status is now OK (or its Hold was cleared), apply it. */
+function correctionApproved_(e, sh) {
+  var c1 = e.range.getColumn(), c2 = e.range.getLastColumn(), statusCol = headers_(sh).indexOf('site status') + 1;
+  if (!statusCol || statusCol < c1 || statusCol > c2) return;
+  var r1 = Math.max(e.range.getRow(), 2), r2 = Math.min(e.range.getLastRow(), sh.getLastRow());
+  if (r2 < r1) return;
+  var single = c1 === c2 && e.range.getRow() === e.range.getLastRow();
+  var wasFix = single && /^hold - correction/i.test(String(e.oldValue || ''));
+  var values = sh.getRange(r1, statusCol, r2 - r1 + 1, 1).getValues();
+  var rows = [];
+  values.forEach(function (v, i) { v = String(v[0]).trim(); if (/^ok\b/i.test(v) || (wasFix && v === '')) rows.push(r1 + i); });
+  if (!rows.length) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  var applied = 0;
+  try {
+    rows.forEach(function (r) {
+      var result = applyCorrection_(sh, r, statusCol);
+      if (result === 'applied') applied++;
+      else if (result === 'none' && wasFix) sh.getRange(r, statusCol).setValue(NOT_FOUND);
+    });
+  } finally { lock.releaseLock(); }
+  if (applied) {
+    SpreadsheetApp.getActive().toast(applied === 1 ? 'The original result has been updated.' : applied + ' original results have been updated.', 'Correction applied');
+    refreshSite_();
+  }
+}
+var NOT_FOUND = 'Hold - original not found: edit the original row by hand and leave this one on Hold';
+
+/** Copy a correction's changes into the original row. Returns 'applied', 'failed', or 'none' if row r isn't a waiting correction. */
+function applyCorrection_(sh, r, statusCol) {
+  var log = SpreadsheetApp.getActive().getSheetByName(SETTINGS.correctionsTab);
+  if (!log || log.getLastRow() < 2) return 'none';
+  var corr = resultRow_(sh, r), key = rowKey_(corr), entry = null, logRow = 0;
+  log.getRange(2, 1, log.getLastRow() - 1, CORRECTION_HEADERS.length).getValues().forEach(function (v, i) {
+    if (v[0] !== 'Waiting') return;
+    var d; try { d = JSON.parse(v[8]); } catch (err) { return; }
+    if (d.correction === key) { entry = d; entry.hint = Number(v[4]); logRow = i + 2; }
+  });
+  if (!entry) return 'none';
+
+  // The original may have moved if rows were deleted or sorted since: find it by its timestamp, name and lift
+  var origRow = 0, last = sh.getLastRow();
+  if (entry.hint >= 2 && entry.hint <= last && rowKey_(resultRow_(sh, entry.hint)) === entry.original) origRow = entry.hint;
+  else {
+    var hits = allRows_(sh).filter(function (x) { return rowKey_(x.values) === entry.original; });
+    if (hits.length === 1) origRow = hits[0].row;
+  }
+  if (!origRow || origRow === r) {
+    sh.getRange(r, statusCol).setValue(NOT_FOUND);
+    log.getRange(logRow, 1).setValue('Original not found');
+    return 'failed';
+  }
+
+  var heads = headers_(sh), orig = resultRow_(sh, origRow), changed = {};
+  Object.keys(entry.changed).forEach(function (h) {
+    if (heads.indexOf(h) < 0 || CORRECTION_NEVER.test(h)) return;
+    // use the correction's cell, in case you tidied it before approving (unless Sheets turned the text into a date)
+    changed[h] = corr[h] instanceof Date ? entry.changed[h] : corr[h];
+  });
+  var text = changesText_(heads, orig, changed);
+  log.getRange(logRow, 5).setValue(origRow);
+  log.getRange(logRow, 7).setValue(plain_(text || 'No changes'));   // the old values are safe before anything is overwritten
+
+  // Spare copies of the old version would put the wrong details back on the site
+  var oldKey = dupKey_(orig), oldYear = String(orig['year (for this result)'] || '');
+  var copies = allRows_(sh).filter(function (x) {
+    if (x.row === origRow || x.row === r || !x.values['surname'] || /^(hold|ok)/i.test(String(x.values['site status'] || ''))) return false;
+    var y = String(x.values['year (for this result)'] || '');
+    return dupKey_(x.values) === oldKey && (!y || !oldYear || y === oldYear);
+  });
+
+  Object.keys(changed).forEach(function (h) { sh.getRange(origRow, heads.indexOf(h) + 1).setValue(plain_(changed[h])); });
+  sh.getRange(origRow, statusCol).setValue('OK');
+  copies.forEach(function (x) { sh.getRange(x.row, statusCol).setValue('Hold - old copy of row ' + origRow); });
+  sh.getRange(r, statusCol).setValue('Hold - applied to row ' + origRow);
+  log.getRange(logRow, 1).setValue('Applied');
+  log.getRange(logRow, 8).setValue(new Date());
+  return 'applied';
+}
+
+/** The row of the result being corrected: the same lifter, lift and score as the website showed. 0 if unsure. */
+function findOriginal_(sh, was, hint, skipRow) {
+  var w = byHeading_(was);
+  function fits(v) {
+    if (nameKey_(v['first name'] + ' ' + v['surname']) !== nameKey_(w['first name'] + ' ' + w['surname'])) return false;
+    if (liftKey_(v['lift']) !== liftKey_(w['lift'])) return false;
+    return ['reps', 'jerk reps', 'snatch reps'].every(function (k) { return w[k] == null || w[k] === '' || sameValue_(v[k], w[k]); });
+  }
+  if (hint >= 2 && hint <= sh.getLastRow() && hint !== skipRow && fits(resultRow_(sh, hint))) return hint;
+  var hits = allRows_(sh).filter(function (x) {
+    return x.row !== skipRow && !/^hold/i.test(String(x.values['site status'] || '')) && fits(x.values) &&
+      ['year (for this result)', 'duration (minutes)', 'weight of each kettlebell (kg)'].every(function (k) { return w[k] == null || w[k] === '' || sameValue_(x.values[k], w[k]); });
+  });
+  return hits.length === 1 ? hits[0].row : 0;
+}
+
+function liftKey_(v) { return String(v || '').toLowerCase().replace(/\s+/g, ' ').split(' (')[0].trim().replace(/s$/, ''); }
+function byHeading_(o) { var out = {}; Object.keys(o || {}).forEach(function (k) { out[norm_(k)] = o[k]; }); return out; }
+function resultRow_(sh, r) {
+  var heads = headers_(sh), v = sh.getRange(r, 1, 1, heads.length).getValues()[0], o = {};
+  heads.forEach(function (h, i) { if (h && !(h in o)) o[h] = v[i]; });
+  return o;
+}
+function allRows_(sh) {
+  var data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), heads = data[0].map(norm_);
+  return data.slice(1).map(function (v, i) {
+    var o = {}; heads.forEach(function (h, j) { if (h && !(h in o)) o[h] = v[j]; });
+    return { row: i + 2, values: o };
+  });
+}
+/** Recognises a row even if it moves: when it was sent in, who by and which lift. */
+function rowKey_(o) {
+  var t = o['timestamp'];
+  return [t instanceof Date ? t.getTime() : String(t || ''), nameKey_(o['first name'] + ' ' + o['surname']), liftKey_(o['lift'])].join('|');
+}
+function sameValue_(a, b) {
+  a = a == null ? '' : String(a).trim(); b = b == null ? '' : String(b).trim();
+  return a === b || (a !== '' && b !== '' && !isNaN(a) && !isNaN(b) && Number(a) === Number(b));
+}
+function changesText_(heads, orig, changed) {
+  var show = function (v) { return v === '' || v == null ? '(blank)' : v instanceof Date ? Utilities.formatDate(v, 'Europe/London', 'yyyy-MM-dd') : String(v).slice(0, 300); };
+  return heads.filter(function (h) { return h in changed && !sameValue_(orig[h], changed[h]); }).map(function (h) {
+    return h.charAt(0).toUpperCase() + h.slice(1) + ': ' + show(orig[h]) + ' → ' + show(changed[h]);
+  }).join('\n');
+}
+/** Text that Sheets would read as a formula is stored as plain text. */
+function plain_(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; }
 
 /* ------------------------------------------------------------------ bulk import */
 
