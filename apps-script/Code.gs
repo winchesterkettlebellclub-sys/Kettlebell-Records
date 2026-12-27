@@ -45,9 +45,9 @@ var SETTINGS = {
   privateTab: 'Private - contact details',
   eventsTab: 'Events',
   uploadsFolder: 'Kettlebell Sport Records uploads',
-  notifyEmail: '',           // gets a short note of every submission and of nightly duplicates ('' for none)
+  notifyEmail: 'winchesterkettlebellclub@gmail.com',           // gets a short note of every submission and of nightly duplicates ('' for none)
   holdFlagged: true,         // true: results that fail the sense checks wait for you
-  githubRepo: '',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
+  githubRepo: 'winchesterkettlebellclub-sys/Kettlebell-Records',            // optional, e.g. 'yourname/kettlebellrecords': refreshes the site within minutes.
                              // Also add a Script property GITHUB_TOKEN (Project Settings > Script properties).
 };
 
