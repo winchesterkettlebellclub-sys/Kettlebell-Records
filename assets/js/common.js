@@ -358,7 +358,7 @@
   });
 
   /* ---------------- header and footer ---------------- */
-  var PAGES = [['records.html', 'Results'], ['athletes.html', 'Hall of Fame'], ['about.html', 'About']];
+  var PAGES = [['records.html', 'Results'], ['rankings.html', 'Rankings'], ['athletes.html', 'Hall of Fame'], ['about.html', 'About']];
   function header() {
     var here = location.pathname.split('/').pop() || 'index.html';
     var h = document.getElementById('site-header');
@@ -380,7 +380,7 @@
     f.className = 'site-footer';
     f.innerHTML = '<div class="wrap"><div><h3>Kettlebell Sport Records</h3><p>An independent, volunteer-run home for kettlebell sport results from every federation and every country: competition and test sets, from the 10-minute classics to marathons.</p>' +
       '<p class="small">Results are submitted by lifters and coaches and checked by volunteers. Spotted a mistake? Use “Report a correction” on any result.</p></div>' +
-      '<div><h3>Explore</h3><ul><li><a href="records.html">Find results</a></li><li><a href="records.html?nat=UK%20-%20England">England results</a></li><li><a href="athletes.html">Hall of Fame</a></li><li><a href="submit.html">Submit a result</a></li></ul></div>' +
+      '<div><h3>Explore</h3><ul><li><a href="records.html">Find results</a></li><li><a href="records.html?nat=UK%20-%20England">England results</a></li><li><a href="athletes.html">Hall of Fame</a></li><li><a href="rankings.html">Rankings</a></li><li><a href="submit.html">Submit a result</a></li></ul></div>' +
       '<div><h3>Follow</h3><ul><li><a href="' + CFG.facebook + '" rel="noopener">Facebook group</a></li><li><a href="' + CFG.instagram + '" rel="noopener">Instagram</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul></div></div>';
   }
   KBR.loadingHTML = function (msg) { return '<div class="loading">' + KBR.kb(16) + (msg || 'Loading results…') + '</div>'; };
