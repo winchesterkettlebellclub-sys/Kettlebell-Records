@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift finder · Kettlebell Sport Records</title>
+<meta name="description" content="Find the kettlebell sport lifts you can enter at IUKL, WKSF, IKMF and IKO: your category, the bells, the rank targets, the best results on record and the next competitions.">
+<meta property="og:title" content="Lift finder · Kettlebell Sport Records">
+<meta property="og:description" content="Which lifts can you enter, where, with which bells, and what will it take?">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#17191c">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=202612271015">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header" class="site-header"></header>
+<main id="main">
+<div class="page-head"><div class="wrap">
+  <span class="eyebrow">Compete</span>
+  <h1>Lift finder</h1>
+  <p>Tell us about yourself and the bells you lift, and see every lift you can enter at the four international federations: your category, the rank targets, the best results on record and where you can compete next.</p>
+</div></div>
+
+<section class="section"><div class="wrap">
+  <form id="lf" class="card lf-form" onsubmit="return false" autocomplete="off">
+    <div class="field"><span>Gender</span><div class="seg" id="lf-g"><button type="button" data-v="F" aria-pressed="false">Women</button><button type="button" data-v="M" aria-pressed="true">Men</button></div></div>
+    <label class="field"><span>Age</span><input type="number" id="lf-age" min="7" max="99" value="35" inputmode="numeric"></label>
+    <label class="field"><span>Bodyweight (kg)</span><input type="number" id="lf-bw" min="25" max="200" step="0.1" value="80" inputmode="decimal"></label>
+    <div class="field lf-kbfield"><span>Heaviest bell you can lift for a full set</span><div class="kb-pick" id="lf-kb"></div><small class="muted">For two-bell lifts, a pair of this weight. Lighter bells are included.</small></div>
+    <div class="field"><span>Federations</span><div class="chips" id="lf-feds"></div></div>
+    <div class="field"><span>Set length</span><div class="chips" id="lf-durs"></div></div>
+    <div class="field"><span>Bells</span><div class="seg" id="lf-nb"><button type="button" data-v="0" aria-pressed="true">Any</button><button type="button" data-v="1" aria-pressed="false">One bell</button><button type="button" data-v="2" aria-pressed="false">Two bells</button></div></div>
+  </form>
+  <div id="lf-sum" class="lf-sum" aria-live="polite"></div>
+  <div id="lf-out" class="lf-out"></div>
+  <p class="muted small lf-foot">Lifts are listed where a federation publishes rank tables for them; most federations also run other events (relays, sprints, ultra marathons) that aren’t listed here. Ranks and categories are from the federations’ published tables (see <a href="rankings.html#sources">Rankings</a>); best results are those on this site, matched to the federation, lift, bell and bodyweight class. Always check the event’s own rules before you enter.</p>
+</div></section>
+</main>
+<footer id="site-footer" class="site-footer"></footer>
+<script src="assets/js/config.js?v=202612271015"></script>
+<script src="assets/js/common.js?v=202612271015"></script>
+<script src="assets/js/events.js?v=202612271015"></script>
+<script src="assets/js/liftfinder.js?v=202612271015"></script>
+</body>
+</html>

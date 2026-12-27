@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition calendar · Kettlebell Sport Records</title>
+<meta name="description" content="Kettlebell sport competitions worldwide: IKMF, IUKL, WKSF and IKO championships, domestic and online competitions, with dates, lifts and entry deadlines.">
+<meta property="og:title" content="Competition calendar · Kettlebell Sport Records">
+<meta property="og:description" content="Every kettlebell sport competition we know of, international and domestic, with dates, lifts and entry deadlines.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#17191c">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=202612271015">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header" class="site-header"></header>
+<main id="main">
+<div class="page-head"><div class="wrap">
+  <span class="eyebrow">Compete</span>
+  <h1>Calendar</h1>
+  <p>Kettlebell sport competitions around the world: international championships, domestic and online competitions, with the lifts on offer and the dates you need to enter. Missing one? <a href="#add" class="cal-addlink">Add an event</a>.</p>
+</div></div>
+
+<section class="section"><div class="wrap">
+  <div class="card cal-tools">
+    <label class="field cal-search"><span>Search</span><input type="search" id="q" placeholder="Event, town or country"></label>
+    <div class="field"><span>Federation</span><div class="chips" id="f-fed"></div></div>
+    <div class="field"><span>Type</span><div class="chips" id="f-level"></div></div>
+    <div class="field"><span>Where</span><div class="seg" id="f-where"><button type="button" data-v="all" aria-pressed="true">Everywhere</button><button type="button" data-v="uk" aria-pressed="false">UK</button><button type="button" data-v="abroad" aria-pressed="false">Abroad</button></div></div>
+    <label class="field"><span>Lift</span><select id="f-lift"><option value="">Any lift</option></select></label>
+  </div>
+  <p class="muted small" id="cal-count" aria-live="polite"></p>
+  <div id="cal-list" class="cal-list"></div>
+  <details class="cal-past" id="cal-pastwrap" hidden><summary>Past events</summary><div id="cal-past" class="cal-list"></div></details>
+</div></section>
+
+<section class="section rk-band" id="add"><div class="wrap cal-addwrap">
+  <div class="prose">
+    <h2>Add an event</h2>
+    <p>Organising a competition, or know of one that's missing? Send it in. A volunteer checks each event before it appears, usually within a few days.</p>
+    <p class="muted small">Everything except your name and email is shown on the calendar. Your email is only used if we have a question about the event.</p>
+  </div>
+  <form id="ev-form" class="card cal-form" novalidate>
+    <label class="field cal-wide"><span>Event name *</span><input type="text" name="name" required maxlength="140" placeholder="e.g. Northern Kettlebell Open 2027"></label>
+    <label class="field"><span>Start date *</span><input type="date" name="start" required></label>
+    <label class="field"><span>End date</span><input type="date" name="end"></label>
+    <label class="field"><span>Dates are</span><select name="dateStatus"><option>Confirmed</option><option value="Provisional">Provisional (month only)</option></select></label>
+    <label class="field"><span>Type</span><select name="level"><option>Domestic competition</option><option>International competition</option><option>International championship</option><option>National championship</option><option>Online competition</option></select></label>
+    <label class="field"><span>Federation or rules</span><input type="text" name="fed" maxlength="60" placeholder="e.g. IKMF, WKSF, IUKL, IKO, or several"></label>
+    <label class="field"><span>Venue</span><input type="text" name="venue" maxlength="120"></label>
+    <label class="field"><span>Town or city</span><input type="text" name="town" maxlength="80"></label>
+    <label class="field"><span>Country</span><input type="text" name="country" maxlength="60" placeholder="e.g. United Kingdom"></label>
+    <fieldset class="cal-wide cal-codes"><legend>Lifts on offer</legend><div id="ev-codes"></div></fieldset>
+    <label class="field cal-wide"><span>Lifts and categories, in words</span><input type="text" name="lifts" maxlength="300" placeholder="e.g. 10-minute double long cycle and snatch; 30-minute one arm long cycle; juniors and masters welcome"></label>
+    <label class="field cal-wide"><span>Entry fees, in short</span><input type="text" name="fees" maxlength="200"></label>
+    <label class="field"><span>Entries close</span><input type="date" name="closes"></label>
+    <label class="field"><span>Event page</span><input type="url" name="link" placeholder="https://"></label>
+    <label class="field"><span>Entry page</span><input type="url" name="entry" placeholder="https://"></label>
+    <label class="field"><span>Organiser</span><input type="text" name="org" maxlength="100"></label>
+    <label class="field"><span>Your name</span><input type="text" name="who" maxlength="80" autocomplete="name"></label>
+    <label class="field"><span>Your email</span><input type="email" name="email" maxlength="120" autocomplete="email"></label>
+    <label class="hp" aria-hidden="true">Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="cal-wide cal-send"><button class="btn btn-gold" type="submit">Send the event</button><p id="ev-msg" class="small" aria-live="polite"></p></div>
+  </form>
+</div></section>
+</main>
+<footer id="site-footer" class="site-footer"></footer>
+<script src="assets/js/config.js?v=202612271015"></script>
+<script src="assets/js/common.js?v=202612271015"></script>
+<script src="assets/js/events.js?v=202612271015"></script>
+<script src="assets/js/calendar.js?v=202612271015"></script>
+</body>
+</html>

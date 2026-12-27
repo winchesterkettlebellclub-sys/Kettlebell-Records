@@ -9,35 +9,26 @@
   // tier of each rank name: higher is better
   var TIER = { MSWC: 6, MSIC: 6, MS: 5, CMS: 4, 'Rank 1': 3, National: 3, 'Rank 2': 2, 'Rank 3': 1, 'Youth 1': 0.9, 'Youth 2': 0.8, 'Youth 3': 0.7 };
   var FED_RANK = {
-    IUKL: { MSIC: 'MSIC · I Professional', MS: 'MS · II Professional', CMS: 'CMS · III Professional', 'Rank 1': 'I Amateur', 'Rank 2': 'II Amateur', 'Rank 3': 'III Amateur', 'Youth 1': 'I Youth', 'Youth 2': 'II Youth', 'Youth 3': 'III Youth' },
+    // IUKL's own names (its table: I-III PROFI, I-III AMAT, I-III YOUTH)
+    IUKL: { MSIC: 'Professional I', MS: 'Professional II', CMS: 'Professional III', 'Rank 1': 'Amateur I', 'Rank 2': 'Amateur II', 'Rank 3': 'Amateur III', 'Youth 1': 'Youth I', 'Youth 2': 'Youth II', 'Youth 3': 'Youth III' },
     WKSF: { MSIC: 'MSEC' }, IKMF: { National: 'National Rank' }, IKO: {}
   };
   function rankName(fed, r) { return (FED_RANK[fed] && FED_RANK[fed][r]) || r; }
-  function shortRank(fed, r) { return fed === 'WKSF' && r === 'MSIC' ? 'MSEC' : r === 'National' ? 'National' : r; }
+  var IUKL_SHORT = { MSIC: 'Pro I', MS: 'Pro II', CMS: 'Pro III', 'Rank 1': 'Am I', 'Rank 2': 'Am II', 'Rank 3': 'Am III', 'Youth 1': 'Youth I', 'Youth 2': 'Youth II', 'Youth 3': 'Youth III' };
+  function shortRank(fed, r) { return fed === 'IUKL' ? IUKL_SHORT[r] || r : fed === 'WKSF' && r === 'MSIC' ? 'MSEC' : r === 'National' ? 'National' : r; }
   var AGE_LABEL = { Open: 'Open', V1: 'Veteran 40–49', V2: 'Veteran 50+', Youth: 'Youth (under 16)', L50: 'Legends 50+', L60: 'Legends 60+' };
 
-  /* ---------------- performance model ----------------
-     Factors are exchange rates between lifts, calibrated by scripts/build_ranks.py so that the federations' elite ranks
-     (MSIC / MSEC / MSWC) score the same in every lift. They say how many reps an equally good lifter manages, not how
-     hard a single rep is: a long cycle rep is slower than a snatch rep, so it's worth more. */
-  var FAC = { short: {}, long: {} }, SWITCH = 1.29, TECH = {};
+  /* Federations are compared within one lift, on IKMF points (reps x the IKMF coefficient for one bell), which allows
+     for the bell. Lifts aren't compared with each other: that would need a judgement about each lift. */
+  var TECH = {};
   var coef = K.ikmfCoef;
-  function factor(t) {
-    var grp = (t.dur === 30 || t.dur === 60) ? 'long' : 'short', k = t.lift + '|' + (t.sw === 'multi' ? 'free' : 'one');
-    var f = FAC[grp][k]; if (f == null) f = FAC.short[k];
-    return f == null ? null : f;
-  }
+  function pts(t, n, kb) { return t.unit === 'pen' ? n : n * coef(kb); }
   function workMin(t) { return t.lift === 'BI' ? 20 : t.dur; }
   function repBw(c) { return c.hi ? c.hi : Math.round(c.lo * 1.1); }
   function pipBar(n) { return '<span class="rk-pips" aria-label="Technical demand ' + n + ' of 6">' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<i' + (i <= n ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'; }
-  function pips(lift, sw) {
-    var n = TECH[lift]; if (!n) return '';
-    return '<span class="rk-pips" title="Technical demand ' + n + ' of 6' + (sw === 'multi' ? ', a little less with free hand switches' : '') + '">' +
-      [1, 2, 3, 4, 5, 6].map(function (i) { return '<i' + (i <= n ? ' class="on"' : '') + '></i>'; }).join('') + '</span>';
-  }
 
-  var LIFTN = { LC: 'Long Cycle', OALC: 'One Arm Long Cycle', J: 'Jerk', OAJ: 'One Arm Jerk', SN: 'Snatch', OAHS: 'One Arm Half Snatch', DHS: 'Double Half Snatch',
-    DSPP: 'Double Strict Push Press', LCPP: 'Long Cycle Push Press', BI: 'Biathlon', PEN: 'Pentathlon', DPEN: 'Double Bell Pentathlon' };
+  var LIFTN = { LC: 'Double Long Cycle', OALC: 'One Arm Long Cycle', J: 'Double Jerk', OAJ: 'One Arm Jerk', SN: 'Snatch', OAHS: 'One Arm Half Snatch', DHS: 'Double Half Snatch',
+    DSPP: 'Double Strict Push Press', LCPP: 'Double Long Cycle Push Press', BI: 'Biathlon', PEN: 'Pentathlon', DPEN: 'Double Bell Pentathlon' };
   function liftKey(t) { return t.lift + '|' + (t.dur || ''); }
   function liftLabel(k) {
     var p = k.split('|'), l = p[0], d = p[1];
@@ -196,12 +187,12 @@
 
   /* ---------------- ladder ---------------- */
   var LADDER = [
-    [6, 'Elite', ['MSIC', 'MSEC', 'MSWC', 'MSIC'], 'World class. The level of medallists at international championships: a full set with the heaviest bells at a pace few people on earth can hold, with near-perfect efficiency in every rep, breath and rest. Usually the result of many years of specialised training.'],
-    [5, 'Master of Sport', ['MS', 'MS', 'MS', 'MS'], 'National champion level. Strong in the rack and overhead, every rep fixed cleanly, the pace held steady from the first minute to the last, and the breathing and grip to finish a hard set without slowing.'],
-    [4, 'Candidate for Master', ['CMS', 'CMS', 'CMS', 'CMS'], 'National team level, and the first of the "master" ranks. Sound, economical technique with competition bells; the lifter can rest in the rack or overhead, pace a set by the clock, and keep good form while tired.'],
-    [3, 'Rank 1', ['I Amateur', 'Rank 1', 'National Rank', 'Rank I'], 'A strong, experienced club lifter. Comfortable completing a full competition set at a steady pace, with consistent lockouts and a planned hand switch.'],
-    [2, 'Rank 2', ['II Amateur', 'Rank 2', '–', 'Rank II'], 'A committed club lifter. Can complete the set without setting the bells down and keep a steady rhythm for most of it.'],
-    [1, 'Rank 3', ['III Amateur', 'Rank 3', '–', 'Rank III'], 'The first rank: a complete, legal set with steady technique. Proof that the lifter has learned the lift and can keep going under a clock.']
+    [6, 'Elite', ['Professional I', 'MSEC', 'MSWC', 'MSIC'], 'World class. The level of medallists at international championships: a full set with the heaviest bells at a pace few people on earth can hold, with near-perfect efficiency in every rep, breath and rest. Usually the result of many years of specialised training.'],
+    [5, 'Master of Sport', ['Professional II', 'MS', 'MS', 'MS'], 'National champion level. Strong in the rack and overhead, every rep fixed cleanly, the pace held steady from the first minute to the last, and the breathing and grip to finish a hard set without slowing.'],
+    [4, 'Candidate for Master', ['Professional III', 'CMS', 'CMS', 'CMS'], 'National team level, and the first of the "master" ranks. Sound, economical technique with competition bells; the lifter can rest in the rack or overhead, pace a set by the clock, and keep good form while tired.'],
+    [3, 'Rank 1', ['Amateur I', 'Rank 1', 'National Rank', 'Rank I'], 'A strong, experienced club lifter. Comfortable completing a full competition set at a steady pace, with consistent lockouts and a planned hand switch.'],
+    [2, 'Rank 2', ['Amateur II', 'Rank 2', '–', 'Rank II'], 'A committed club lifter. Can complete the set without setting the bells down and keep a steady rhythm for most of it.'],
+    [1, 'Rank 3', ['Amateur III', 'Rank 3', '–', 'Rank III'], 'The first rank: a complete, legal set with steady technique. Proof that the lifter has learned the lift and can keep going under a clock.']
   ];
   function ladder() {
     var grid = document.getElementById('ladder-grid');
@@ -278,9 +269,8 @@
     var box = document.getElementById('x-table'), note = document.getElementById('x-note');
     if (!tabs.length) { box.innerHTML = '<p class="muted">No table.</p>'; note.textContent = ''; return; }
     var t = tabs[0], kb = X.kb, lift = t.lift, unit = scoreUnit(lift);
-    var f = factor(t), bells = K.LIFT[lift] ? K.LIFT[lift][2] : 1;
+    var bells = K.LIFT[lift] ? K.LIFT[lift][2] : 1;
     var best = (X.view === 'best') ? bestOnSite(t, kb) : null;
-    var ref = refFor(t.g, groupOf(t.dur));
     var notes = [];
     if (t.unit === 'ikmf') notes.push('IKMF sets these ranks in points (shown in brackets); the main number is the reps needed with ' + bellsLabel(t, kb) + '.');
     if (lift === 'BI') notes.push('Biathlon points are jerks + snatches ÷ 2.');
@@ -288,11 +278,11 @@
     if (t.games) notes.push('IKMF Games event: the bells may be put down during the set.');
     if (t.military) notes.push('IKMF Military Snatch: 12 minutes, free hand switches.');
     if (X.view === 'best') notes.push(best ? 'Compared with the best ' + (best.pts ? 'result in IKMF points (' + Math.round(best.v) + ')' : 'result with ' + bellsLabel(t, kb) + ' (' + best.v + ' ' + unit + ')') + ' on this site, any bodyweight.' : 'No results on this site to compare with yet.');
-    if (X.view === 'eff') notes.push('Difficulty index: 100 is the middle CMS for ' + (t.g === 'F' ? 'women' : 'men') + ' at this set length.');
+    if (X.view === 'pts') notes.push('IKMF points: reps × the IKMF coefficient for one bell (' + (kb ? kb + 'kg = ' + coef(kb) : '') + '), so tables with different bells can be compared.');
     if ((X.view === 'ton' || X.view === 'xbw') && lift === 'BI') notes.push('Not shown for biathlon: the points don’t say how many jerks and snatches were lifted.');
     if (t.unit === 'pen') notes.push('Pentathlon points are reps × the bell weight ÷ 8 across the five events.');
     note.textContent = notes.join(' ');
-    var h = '<table class="rk-table"><thead><tr><th>Bodyweight</th>' + t.ranks.map(function (r) { return '<th data-tier="' + Math.round(TIER[r]) + '">' + esc(shortRank(t.fed, r)) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var h = '<table class="rk-table"><thead><tr><th>Bodyweight</th>' + t.ranks.map(function (r) { return '<th data-tier="' + Math.round(TIER[r]) + '" title="' + esc(rankName(t.fed, r)) + '">' + esc(shortRank(t.fed, r)) + '</th>'; }).join('') + '</tr></thead><tbody>';
     t.classes.forEach(function (c, ci) {
       h += '<tr><th>' + esc(classLabel(c)) + '</th>' + t.ranks.map(function (r, ri) {
         var x = t.v[ci][ri]; if (x == null) return '<td>–</td>';
@@ -302,7 +292,7 @@
           case 'spr': cell = t.dur && unit === 'reps' ? (Math.round(t.dur * 60 / n * 10) / 10) + 's' : '–'; break;
           case 'ton': cell = unit === 'reps' && kb ? tonnes(n * kb * bells) : '–'; break;
           case 'xbw': cell = unit === 'reps' && kb ? Math.round(n * kb * bells / bw) + '×' : '–'; break;
-          case 'eff': cell = f && kb ? Math.round(n * coef(kb) * f / workMin(t) / bw / ref * 100) : '–'; break;
+          case 'pts': cell = t.unit === 'pen' ? '–' : kb ? K.fmt(Math.round(pts(t, n, kb) * 10) / 10) : '–'; break;
           case 'best': cell = best ? Math.round((best.pts ? x : n) / best.v * 100) + '%' : '–'; break;
           default: cell = (Math.round(n * 100) / 100) + (t.unit === 'ikmf' ? ' <small>(' + Math.round(x) + ' pts)</small>' : '');
         }
@@ -312,70 +302,64 @@
     box.innerHTML = h + '</tbody></table>';
   }
 
-  /* ---------------- comparison ---------------- */
-  var V = { g: 'M', dur: '10', rank: 'CMS', bw: 80 };
+  /* ---------------- comparison: one lift, every federation ---------------- */
+  var V = { g: 'M', lift: 'SN|10', rank: 'CMS', bw: 80 };
   var STD = { M: { 12: 24, 30: 32, 60: 24, 10: 24 }, F: { 12: 16, 30: 20, 60: 16, 10: 16 } };
   function groupOf(d) { return d === 30 ? '30' : d === 60 ? '60' : '10'; }
-  var REF = {};
-  // reference: the median CMS effort density (open tables, every class) for each gender and set length
-  function refFor(g, grp) {
-    var k = g + grp; if (REF[k]) return REF[k];
-    var a = [];
-    T.forEach(function (t) {
-      if (t.g !== g || t.age !== 'Open' || !factor(t) || groupOf(t.dur) !== grp || (t.dur === 5)) return;
-      var i = t.ranks.indexOf('CMS'); if (i < 0) return;
-      var kb = t.unit === 'ikmf' ? STD[g][t.dur] || t.kbs[0] : t.kb;
-      t.classes.forEach(function (c, ci) { var n = need(t, t.v[ci][i], kb); if (n) a.push(n * coef(kb) * factor(t) / workMin(t) / repBw(c)); });
-    });
-    a.sort(function (x, y) { return x - y; });
-    return (REF[k] = a.length ? a[Math.floor(a.length / 2)] : 1);
-  }
   function compareSetup() {
-    seg('v-g', function (v) { V.g = v; var b = document.getElementById('v-bw'); if (v === 'F' && +b.value === 80) b.value = 63; if (v === 'M' && +b.value === 63) b.value = 80; V.bw = +b.value; compare(); });
-    seg('v-dur', function (v) { V.dur = v; compare(); });
+    seg('v-g', function (v) { V.g = v; var b = document.getElementById('v-bw'); if (v === 'F' && +b.value === 80) b.value = 63; if (v === 'M' && +b.value === 63) b.value = 80; V.bw = +b.value; vLifts(); });
+    document.getElementById('v-lift').addEventListener('change', function (e) { V.lift = e.target.value; compare(); });
     document.getElementById('v-rank').addEventListener('change', function (e) { V.rank = e.target.value; compare(); });
     document.getElementById('v-bw').addEventListener('input', function (e) { V.bw = +e.target.value; compare(); });
+    vLifts();
+  }
+  function vLifts() {
+    // lifts that more than one federation ranks, for this gender
+    var feds = {};
+    T.forEach(function (t) { if (t.g === V.g && t.age === 'Open' && t.unit !== 'pen') (feds[liftKey(t)] = feds[liftKey(t)] || {})[t.fed] = 1; });
+    var opts = Object.keys(feds).filter(function (k) { return Object.keys(feds[k]).length > 1; }).sort(liftSort);
+    if (opts.indexOf(V.lift) < 0) V.lift = opts.indexOf('SN|10') >= 0 ? 'SN|10' : opts[0];
+    document.getElementById('v-lift').innerHTML = opts.map(function (k) {
+      return '<option value="' + k + '"' + (k === V.lift ? ' selected' : '') + '>' + esc(liftLabel(k)) + ' (' + Object.keys(feds[k]).sort().join(', ') + ')</option>';
+    }).join('');
     compare();
   }
+  // IKO grades its tables by bell: name the grade so three IKO "CMS" bars aren't confusing
+  var IKO_GRADE = { M: { 32: 'Professional', 28: 'Semi-pro', 24: 'Amateur', 20: 'Semi-amateur', 16: 'Beginners' }, F: { 24: 'Professional', 20: 'Semi-pro', 16: 'Amateur', 12: 'Semi-amateur', 8: 'Beginners' } };
+  function grade(t) { return t.fed === 'IKO' && t.age === 'Open' && IKO_GRADE[t.g][t.kb] ? IKO_GRADE[t.g][t.kb] + ' ' : ''; }
+  var LEVEL = { MSIC: ['MSIC', 'MSWC'], MS: ['MS'], CMS: ['CMS'], 'Rank 1': ['Rank 1', 'National'] };
+  var LEVEL_NAME = { MSIC: 'top rank', MS: 'MS-level rank', CMS: 'CMS-level rank', 'Rank 1': 'Rank 1-level rank' };
   function compare() {
-    var bw = V.bw || (V.g === 'M' ? 80 : 63), ref = refFor(V.g, V.dur), bars = [];
+    var bw = V.bw || (V.g === 'M' ? 80 : 63), bars = [];
     T.forEach(function (t) {
-      if (t.g !== V.g || t.age !== 'Open' || !factor(t) || groupOf(t.dur) !== V.dur || t.dur === 5) return;
-      var want = V.rank === 'Rank 1' ? ['Rank 1', 'National'] : [V.rank];
-      var i = -1; t.ranks.forEach(function (r, j) { if (want.indexOf(r) >= 0) i = j; }); if (i < 0) return;
+      if (t.g !== V.g || t.age !== 'Open' || liftKey(t) !== V.lift) return;
+      var i = -1; t.ranks.forEach(function (r, j) { if (LEVEL[V.rank].indexOf(r) >= 0) i = j; }); if (i < 0) return;
       var ci = classFor(t, bw); if (ci < 0) return;
-      var kb = t.unit === 'ikmf' ? (STD[V.g][t.dur] || t.kbs[0]) : t.kb, n = need(t, t.v[ci][i], kb); if (!n) return;
-      var idx = n * coef(kb) * factor(t) / workMin(t) / bw / ref * 100;
-      bars.push({ t: t, kb: kb, n: n, idx: idx, cls: t.classes[ci] });
+      var kb = t.unit === 'ikmf' ? (STD[V.g][t.dur] || t.kbs[t.kbs.length - 1]) : t.kb, n = need(t, t.v[ci][i], kb); if (!n) return;
+      bars.push({ t: t, kb: kb, n: n, p: pts(t, n, kb), r: t.ranks[i], cls: t.classes[ci] });
     });
-    bars.sort(function (a, b) { return a.idx - b.idx; });
-    var max = Math.max.apply(null, bars.map(function (b) { return b.idx; }).concat([130]));
-    var el = document.getElementById('v-chart');
-    if (!bars.length) { el.innerHTML = '<p class="muted">No tables for this choice.</p>'; document.getElementById('v-take').innerHTML = ''; return; }
-    el.innerHTML = '<div class="rk-axis"><span style="left:' + (100 / max * 100) + '%">100</span></div>' + bars.map(function (b) {
-      var t = b.t, unit = scoreUnit(t.lift);
-      return '<div class="rk-bar" title="' + esc(t.fed + ' ' + liftLabel(liftKey(t)) + ', ' + bellsLabel(t, b.kb) + ', ' + classLabel(b.cls) + ': ' + b.n + ' ' + unit) + '">' +
-        '<div class="rk-barlab"><span class="rk-fedtag" data-fed="' + t.fed + '">' + t.fed + '</span> ' + esc(liftLabel(liftKey(t))) + ' ' + pips(t.lift, t.sw) + ' <span class="muted">' + bellsLabel(t, b.kb) + (t.unit === 'ikmf' ? ' (or any bell, in points)' : '') + ' · ' + b.n + ' ' + unit + '</span></div>' +
-        '<div class="rk-bartrack"><div class="rk-barfill" style="width:' + (b.idx / max * 100) + '%;background:' + K.kbColor(b.kb) + '"></div><b>' + Math.round(b.idx) + '</b><i style="left:' + (100 / max * 100) + '%"></i></div></div>';
+    bars.sort(function (a, b) { return a.p - b.p; });
+    var el = document.getElementById('v-chart'), take = document.getElementById('v-take');
+    if (!bars.length) { el.innerHTML = '<p class="muted">No federation has this rank for this lift.</p>'; take.innerHTML = ''; return; }
+    var max = Math.max.apply(null, bars.map(function (b) { return b.p; }));
+    var unit = scoreUnit(bars[0].t.lift);
+    el.innerHTML = bars.map(function (b) {
+      var t = b.t;
+      return '<div class="rk-bar"><div class="rk-barlab"><span class="rk-fedtag" data-fed="' + t.fed + '">' + t.fed + '</span> <b>' + esc(grade(t) + rankName(t.fed, b.r)) + '</b> <span class="muted">' +
+        esc(classLabel(b.cls)) + ' · ' + K.fmt(b.n) + ' ' + unit + ' with ' + bellsLabel(t, b.kb) + (t.unit === 'ikmf' ? ' (IKMF ranks are in points: any bell in its range)' : '') + '</span></div>' +
+        '<div class="rk-bartrack"><div class="rk-barfill" style="width:' + (b.p / max * 100) + '%;background:' + K.kbColor(b.kb) + '"></div><b>' + K.fmt(Math.round(b.p)) + '</b></div></div>';
     }).join('');
     var lo = bars[0], hi = bars[bars.length - 1];
-    document.getElementById('v-take').innerHTML = '<p><strong>Easiest ' + esc(V.rank === 'Rank 1' ? 'Rank 1 / National Rank' : V.rank) + ' here:</strong> ' + esc(lo.t.fed + ' ' + liftLabel(liftKey(lo.t))) + ' with ' + bellsLabel(lo.t, lo.kb) + ' (' + Math.round(lo.idx) + '). ' +
-      '<strong>Hardest:</strong> ' + esc(hi.t.fed + ' ' + liftLabel(liftKey(hi.t))) + ' with ' + bellsLabel(hi.t, hi.kb) + ' (' + Math.round(hi.idx) + '), about ' + (Math.round(hi.idx / lo.idx * 10) / 10) + ' times as demanding for the same rank.</p>';
+    var same = bars.filter(function (b) { return b.kb === hi.kb && b !== hi; });
+    take.innerHTML = '<p>Bars are the <strong>IKMF points</strong> each ' + LEVEL_NAME[V.rank] + ' asks for: reps × the IKMF coefficient for the bell. ' +
+      (bars.length > 1 ? 'Here the lowest is <strong>' + esc(lo.t.fed) + '</strong> (' + K.fmt(lo.n) + ' ' + unit + ' with ' + bellsLabel(lo.t, lo.kb) + ') and the highest <strong>' + esc(hi.t.fed) + '</strong> (' + K.fmt(hi.n) + ' ' + unit + ' with ' + bellsLabel(hi.t, hi.kb) + '), ' +
+        Math.round((hi.p / lo.p - 1) * 100) + '% more.' : 'Only one federation has this rank for this lift.') +
+      ' Where the bells differ, the comparison leans on the IKMF coefficient; with the same bell it’s just reps. Bodyweight classes differ too: each bar uses the federation’s class for ' + bw + 'kg.</p>';
   }
 
   /* ---------------- method dialog ---------------- */
-  var FROWS = [['SN|one', 'Snatch, one hand change'], ['SN|free', 'Snatch, free hand switches'], ['OAJ|one', 'One arm jerk, one hand change'], ['OAJ|free', 'One arm jerk, free hand switches'],
-    ['OALC|one', 'One arm long cycle, one hand change'], ['OALC|free', 'One arm long cycle, free hand switches'], ['OAHS|free', 'One arm half snatch, free hand switches'],
-    ['J|one', 'Jerk (two bells)'], ['LC|one', 'Long cycle (two bells)'], ['DHS|one', 'Double half snatch'], ['DSPP|one', 'Double strict push press'], ['LCPP|one', 'Long cycle push press'], ['BI|one', 'Biathlon, per point']];
   function method() {
-    document.getElementById('m-factors').innerHTML = FROWS.map(function (r) {
-      var k = r[0], s = FAC.short[k], l = FAC.long[k] != null ? FAC.long[k] : FAC.long[k.replace('|one', '|free')];
-      if (k === 'BI|one' || k === 'DSPP|one' || k === 'LCPP|one') l = null;
-      if (k === 'SN|one' || k === 'OAJ|one' || k === 'OALC|one') l = null;
-      return '<tr><td>' + r[1] + '</td><td>' + (s != null ? s.toFixed(2) : '–') + '</td><td>' + (l != null ? l.toFixed(2) : '–') + '</td></tr>';
-    }).join('');
     document.querySelectorAll('.rk-pipdemo').forEach(function (el) { el.innerHTML = pipBar(+el.getAttribute('data-n')); });
-    document.getElementById('m-switch').textContent = Math.round((SWITCH - 1) * 100);
     document.querySelectorAll('[data-method]').forEach(function (b) { b.addEventListener('click', function () { var d = document.getElementById('method'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }); });
     document.getElementById('m-close').addEventListener('click', function () { document.getElementById('method').close(); });
   }
@@ -398,7 +382,7 @@
     K.load().catch(function () { return { results: [] }; })
   ]).then(function (res) {
     T = res[0].tables; RESULTS = res[1].results || [];
-    FAC = res[0].factors || FAC; SWITCH = res[0].switch || SWITCH; TECH = res[0].tech || {};
+    TECH = res[0].tech || {};
     method(); calcSetup(); ladder(); explorerSetup(); compareSetup(); example();
   }).catch(function () {
     document.getElementById('c-out').innerHTML = '<p class="muted">The rank tables couldn’t load. Please refresh the page.</p>';

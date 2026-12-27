@@ -303,55 +303,8 @@ json.dump({'version': 1, 'tables': T}, open(sys.argv[1] if len(sys.argv) > 1 els
 print(len(T), 'tables', dict(Counter(t['fed'] for t in T)))
 for n in NOTES: print('NOTE', n)
 
-# ---------------------------------------------------------------- performance factors (calibrated, not opinion)
-# A factor is the exchange rate between lifts: how much one rep is worth so that equally elite performances score the
-# same. It comes from the federations' top ranks (MSIC / MSEC / MSWC), which were set from the best performances in
-# each lift. Density = reps x IKMF coefficient (one bell) / minutes of lifting / bodyweight. Factors are relative to a
-# 10-minute snatch with one hand change (= 1), separately for 10-12 minute sets and for 30-60 minute sets.
-import math
-IKC = {4: .5, 6: .75, 8: 1.0, 10: 1.3, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.2, 26: 4.74,
-       28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.1, 38: 8.91, 40: 9.78}
-STD_KB = {('M', 30): 32, ('M', 60): 24, ('F', 30): 20, ('F', 60): 16, ('M', 12): 24, ('F', 12): 16}
-def _bw(c): return c['hi'] if c['hi'] else c['lo'] * 1.1
-def _gm(a): return math.exp(sum(math.log(x) for x in a) / len(a))
-def elite_density():
-    D = {}
-    for t in T:
-        if t['age'] != 'Open' or t['unit'] == 'pen' or t['dur'] == 5: continue
-        i = [j for j, r in enumerate(t['ranks']) if r in ('MSIC', 'MSWC')]
-        if not i: continue
-        kb = t.get('kb') or STD_KB.get((t['g'], t['dur']))
-        wm = 20 if t['lift'] == 'BI' else t['dur']
-        sw = 'free' if t['sw'] == 'multi' else 'one'
-        for c, v in zip(t['classes'], t['v']):
-            reps = v[i[0]] / IKC[kb] if t['unit'] == 'ikmf' else v[i[0]]
-            D.setdefault((t['lift'], sw, t['dur'], t['g']), []).append(reps * IKC[kb] / wm / _bw(c))
-    return {k: sorted(v)[len(v) // 2] for k, v in D.items()}
-def calibrate():
-    E = elite_density()
-    # free hand switching vs one hand change: 12-minute free-switch snatch against 10-minute one-switch snatch
-    SW = _gm([E[('SN', 'free', 12, g)] / E[('SN', 'one', 10, g)] for g in 'MF'])
-    F = {'short': {}, 'long': {}}, 
-    F = F[0]
-    # 10-12 minute sets: relative to the 10-minute one-switch snatch, same gender
-    for (l, sw, d, g), x in E.items():
-        if d in (10, 12):
-            ref = E[('SN', 'one', 10, g)]
-            F['short'].setdefault(l + '|' + sw, []).append(ref / x)
-        elif d in (30, 60):
-            ref = E.get(('SN', 'free', d, g))
-            if ref: F['long'].setdefault(l + '|' + sw, []).append(ref / x / SW)   # a free-switch snatch rep = 1 / SW
-    out = {grp: {k: round(_gm(v), 3) for k, v in d.items()} for grp, d in F.items()}
-    s, l = out['short'], out['long']
-    # The only 10-minute free-switch single-bell tables are IKMF Games tables, set by hand: use the marathon ratios
-    # (worked out statistically from international results) for those lifts, and the switch rule for one-switch versions.
-    for k in ('OAJ', 'OALC', 'OAHS'):
-        s[k + '|free'] = l[k + '|free']
-        s.setdefault(k + '|one', round(l[k + '|free'] * SW, 3))
-    s['SN|free'] = round(1 / SW, 3)
-    return out, round(SW, 3), {f'{k[0]}|{k[1]}|{k[2]}|{k[3]}': round(v, 4) for k, v in E.items()}
-FACTORS, SWITCH, ELITE = calibrate()
+# Technical demand of each lift (1-6), shown as dots: one arm jerk; one arm long cycle = one arm half snatch; snatch;
+# double jerk; double long cycle; double half snatch. Push presses sit with the lifts they replace.
 TECH = {'OAJ': 1, 'OALC': 2, 'OAHS': 2, 'SN': 3, 'J': 4, 'DSPP': 4, 'BI': 4, 'LC': 5, 'LCPP': 5, 'DHS': 6}
-json.dump({'version': 2, 'tables': T, 'factors': FACTORS, 'switch': SWITCH, 'elite': ELITE, 'tech': TECH},
+json.dump({'version': 3, 'tables': T, 'tech': TECH},
           open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(SRC), 'data', 'ranks.json'), 'w'), separators=(',', ':'))
-print('switch', SWITCH); print(json.dumps(FACTORS, indent=1))

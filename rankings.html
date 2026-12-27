@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612270933">
+<link rel="stylesheet" href="assets/css/style.css?v=202612271015">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,7 +47,7 @@
 <section class="section rk-band" id="ladder"><div class="wrap">
   <div class="section-head"><div><h2>The rank ladder</h2><p>The federations use different names, but the ladder is the same shape. The kettlebells show which bells each rank can be earned with (men / women).</p></div></div>
   <div class="rk-ladder" id="ladder-grid"></div>
-  <p class="muted small">IKMF ranks are set in points (reps × the IKMF coefficient for the bell), so they can be earned with a range of bells. IKMF has no Rank 2 or 3: its first rank is the National Rank. IUKL calls its ranks I, II and III Professional (MSIC, MS, CMS) and I, II and III Amateur; WKSF calls its top rank MSEC.</p>
+  <p class="muted small">IKMF ranks are set in points (reps × the IKMF coefficient for the bell), so they can be earned with a range of bells. IKMF has no Rank 2 or 3: its first rank is the National Rank. Each federation's own names are used. IUKL's are Professional I, II and III (red breastplate) and Amateur I, II and III (green), plus Youth I–III for under-16s; they sit at the same levels as the other federations' MSIC, MS, CMS and Ranks 1–3. WKSF calls its top rank MSEC (Master of Sport European Class).</p>
 </div></section>
 
 <!-- 3. explorer -->
@@ -61,7 +61,7 @@
       <label class="field"><span>Age table</span><select id="x-age"></select></label>
       <label class="field"><span>Show as</span><select id="x-view">
         <option value="reps">Reps (or points)</option><option value="rpm">Reps per minute</option><option value="spr">Seconds per rep</option>
-        <option value="ton">Weight moved (tonnes)</option><option value="xbw">Weight moved ÷ bodyweight</option><option value="eff">Difficulty index</option><option value="best">% of the best result on this site</option>
+        <option value="ton">Weight moved (tonnes)</option><option value="xbw">Weight moved ÷ bodyweight</option><option value="pts">IKMF points</option><option value="best">% of the best result on this site</option>
       </select></label>
     </div>
     <div class="field rk-kbfield"><span>Kettlebell</span><div class="kb-pick" id="x-kb"></div></div>
@@ -72,12 +72,12 @@
 
 <!-- 4. comparison -->
 <section class="section rk-band" id="compare"><div class="wrap">
-  <div class="section-head"><div><h2>How hard is each rank? <button type="button" class="rk-i" data-method aria-label="How the comparison works">i</button></h2><p>Every table's rank for one bodyweight, put on one scale that allows for the lift, the bells and the lifter's size. 100 is the middle of the pack for that set length: a bar of 120 asks about a fifth more than usual for the same rank, a bar of 80 a fifth less. The dots show how technically demanding each lift is.</p></div></div>
+  <div class="section-head"><div><h2>How hard is each rank? <button type="button" class="rk-i" data-method aria-label="How the comparison works">i</button></h2><p>Pick a lift and see how the federations' ranks compare for the same lifter. Each bar is the rank's target in IKMF points, which allows for the different bells; your bodyweight puts you in each federation's own class.</p></div></div>
   <div class="card rk-compare">
     <div class="rk-toolbar">
       <div class="seg" id="v-g"><button type="button" data-v="F" aria-pressed="false">Women</button><button type="button" data-v="M" aria-pressed="true">Men</button></div>
-      <div class="seg" id="v-dur"><button type="button" data-v="10" aria-pressed="true">10–12 min</button><button type="button" data-v="30" aria-pressed="false">30 min</button><button type="button" data-v="60" aria-pressed="false">60 min</button></div>
-      <label class="field"><span>Rank</span><select id="v-rank"><option>MS</option><option selected>CMS</option><option value="Rank 1">Rank 1 / National</option></select></label>
+      <label class="field rk-vlift"><span>Lift</span><select id="v-lift"></select></label>
+      <label class="field"><span>Rank</span><select id="v-rank"><option value="MSIC">Top rank (MSIC, MSEC, MSWC, IUKL Professional I)</option><option value="MS">MS (IUKL Professional II)</option><option value="CMS" selected>CMS (IUKL Professional III)</option><option value="Rank 1">Rank 1 (IUKL Amateur I, IKMF National)</option></select></label>
       <label class="field"><span>Bodyweight (kg)</span><input type="number" id="v-bw" value="80" min="40" max="140"></label>
     </div>
     <div id="v-chart" class="rk-bars"></div>
@@ -93,18 +93,18 @@
     <h3>The engine</h3>
     <p>Holding a pace for ten minutes, or an hour, is mostly about breathing, heart and the ability to recover in the rack or overhead between reps. Heavier bells and quicker paces make every minute dearer. The tables' pace and weight-moved views show this side.</p>
     <h3>Speed of the lift</h3>
-    <p>Some lifts are simply quicker to do. A good lifter can jerk or snatch faster than they can long cycle or double half snatch, and still get every rep counted. So a long cycle rank needs fewer reps than a snatch rank, without a long cycle rep being any harder. The comparison above allows for this. <button type="button" class="rk-textbtn" data-method>How?</button></p>
+    <p>Some lifts are simply quicker to do. A good lifter can jerk or snatch faster than they can do long cycle (one or two bells) or double half snatch, and still get every rep counted. So a long cycle rank needs fewer reps than a snatch rank, without a long cycle rep being any harder. That's why this page compares federations within a lift, not one lift with another.</p>
     <h3>Technique</h3>
     <p>Lifts also differ in how long they take to learn and how unforgiving they are:</p>
     <ol class="rk-techlist">
       <li><b>One arm jerk</b> <span class="rk-pipdemo" data-n="1"></span></li>
       <li><b>One arm long cycle</b> and <b>one arm half snatch</b> <span class="rk-pipdemo" data-n="2"></span></li>
-      <li><b>Snatch</b>: harder on the hands and less forgiving of technique than long cycle <span class="rk-pipdemo" data-n="3"></span></li>
-      <li><b>Jerk with two bells</b> <span class="rk-pipdemo" data-n="4"></span></li>
-      <li><b>Long cycle with two bells</b> <span class="rk-pipdemo" data-n="5"></span></li>
+      <li><b>Snatch</b>: harder on the hands and less forgiving of technique than one arm long cycle <span class="rk-pipdemo" data-n="3"></span></li>
+      <li><b>Double jerk</b> <span class="rk-pipdemo" data-n="4"></span></li>
+      <li><b>Double long cycle</b> <span class="rk-pipdemo" data-n="5"></span></li>
       <li><b>Double half snatch</b> <span class="rk-pipdemo" data-n="6"></span></li>
     </ol>
-    <p>Two-bell lifts need more mobility and better technique than single-bell lifts, and give no respite: neither arm ever rests. Single-bell lifts are clearly easier when you may switch hands as often as you like than with one hand change. Technique decides how long a rank takes to reach, so it's shown alongside the comparison rather than mixed into it.</p>
+    <p>Two-bell lifts need more mobility and better technique than single-bell lifts, and give no respite: neither arm ever rests. Single-bell lifts are clearly easier when you may switch hands as often as you like than with one hand change. Technique decides how long a rank takes to reach, whichever federation you lift for.</p>
   </div>
   <div>
     <div class="card rk-example" id="example"></div>
@@ -115,8 +115,8 @@
 <section class="section rk-band" id="know"><div class="wrap">
   <div class="section-head"><div><h2>Things to know</h2><p>What the tables have in common, where they differ, and a few oddities worth knowing before you plan a season around them.</p></div></div>
   <div class="rk-know">
-    <article class="card"><h3>A rank is tied to a bell</h3><p>In IUKL, WKSF and IKO a rank only counts with the kettlebell its column names. Lifting a heavier bell doesn't earn a lighter-bell rank, and the top ranks only exist on the heaviest bells: men's MSIC needs 32kg, women's needs 24kg (20kg in some WKSF events). IKMF is the exception: its ranks are in points, so any bell in its range will do, though lighter bells soon run into IKMF's maximum pace.</p></article>
-    <article class="card"><h3>CMS on a lighter bell</h3><p>IUKL only awards CMS on the heaviest bells. WKSF also awards it on the lighter bell (men 24kg, women 16kg), and IKO on two lighter bells (men 28 and 24kg, women 20 and 16kg). By the IKMF points yardstick, IKO's 24kg CMS asks for about a fifth more work than its 32kg CMS in every lift (and its double half snatch CMS more than half as much again). In WKSF it depends on the set: 10-minute long cycle and biathlon CMS are harder on the lighter bell, while WKSF's 30 and 60-minute CMS are noticeably easier on it.</p></article>
+    <article class="card"><h3>A rank is tied to a bell</h3><p>In IUKL, WKSF and IKO a rank only counts with the kettlebell its column names. Lifting a heavier bell doesn't earn a lighter-bell rank, and the top ranks only exist on the heaviest bells: the top rank needs 32kg for men and 24kg for women (20kg in some WKSF events). IKMF is the exception: its ranks are in points, so any bell in its range will do, though lighter bells soon run into IKMF's maximum pace.</p></article>
+    <article class="card"><h3>CMS on a lighter bell</h3><p>IUKL only awards its CMS-level rank, Professional III, on the heaviest bells. WKSF also awards it on the lighter bell (men 24kg, women 16kg), and IKO on two lighter bells (men 28 and 24kg, women 20 and 16kg). By the IKMF points yardstick, IKO's 24kg CMS asks for about a fifth more work than its 32kg CMS in every lift (and its double half snatch CMS more than half as much again). In WKSF it depends on the set: 10-minute double long cycle and biathlon CMS are harder on the lighter bell, while WKSF's 30 and 60-minute CMS are noticeably easier on it.</p></article>
     <article class="card"><h3>Bodyweight classes don't scale the same way</h3><p>Heavier lifters always need more reps, but not by the same amount. Per kilo of bodyweight, WKSF and IKO ask the heaviest class for slightly less than the lightest (about 10% less), IUKL asks about the same, and IKMF asks its heaviest men for a third more. A big lifter chasing a rank may find WKSF or IKO the kinder table, and a light lifter IKMF.</p></article>
     <article class="card"><h3>Where IKMF's numbers come from</h3><p>IKMF's original single-bell marathon and half marathon ranks were worked out by a statistician from the best international performances and scaled down from there. He died before the newer events were added, so the IKMF Games tables (10-minute heavy-bell lifts and doubles) and some double-bell ranks were set by hand, often in round steps, such as National Rank at 40, 60 and 80 reps for the three bodyweight classes. Lifts with few international performances behind them can look arbitrary.</p></article>
     <article class="card"><h3>Veterans and young lifters</h3><p>IKMF has veteran tables for 40–49 and 50–59; lifters over 60 use the 50–59 table. IKO has Legends tables for 50+ (with lighter bells) and 60+. IUKL has youth ranks for under-16s, but no veteran or junior tables, and WKSF has neither. IKO also has Futures tables for under-12s and under-16s, not included here.</p></article>
@@ -157,30 +157,23 @@
   <div class="rk-dialog-in prose">
     <button type="button" class="rk-dclose" id="m-close" aria-label="Close">×</button>
     <h2 id="m-title">How the comparison works</h2>
-    <p>Each rank threshold is turned into a <strong>difficulty index</strong>:</p>
-    <p class="rk-formula">reps × IKMF coefficient for the bell × lift factor ÷ minutes of lifting ÷ bodyweight</p>
+    <p>For one lift, each federation's rank is turned into <strong>IKMF points</strong>:</p>
+    <p class="rk-formula">reps × IKMF coefficient for one bell</p>
     <ul>
-      <li><strong>The IKMF coefficient</strong> allows for the bell. Heavier bells count for more than their extra kilos (a 24kg rep is 4.2, a 32kg rep 6.62), because each extra kilo is harder to hold, fix and breathe under. For two-bell lifts it's the coefficient of one bell, as IKMF does; the lift factor allows for the second.</li>
-      <li><strong>Bodyweight</strong>: the top of the class (a tenth above the limit for the heaviest class), so lifters of different sizes compare fairly.</li>
-      <li><strong>The index</strong> is scaled so that 100 is the middle CMS for that gender and set length (10–12 minutes, or 30–60 minutes).</li>
+      <li><strong>Same bell:</strong> when two federations rank the lift with the same bell, it's simply a comparison of reps.</li>
+      <li><strong>Different bells:</strong> the IKMF coefficient allows for them. Heavier bells count for more than their extra kilos (a 24kg rep is 4.2, a 32kg rep 6.62), because each extra kilo is harder to hold, fix and breathe under. It's IKMF's own scale, used here for every federation.</li>
+      <li><strong>Bodyweight:</strong> the federations draw their classes differently, so each bar uses the class your bodyweight falls in at that federation.</li>
+      <li><strong>IKMF ranks</strong> are already set in points, so they can be earned with any bell in IKMF's range. The reps shown are for IKMF's usual competition bell.</li>
+      <li><strong>Biathlon</strong> points (jerks + snatches ÷ 2) are multiplied by the coefficient in the same way.</li>
     </ul>
-    <h3>Lift factors</h3>
-    <p>The factors are exchange rates between lifts: how many reps an equally good lifter manages, not how hard a single rep feels. They're calibrated from the federations' top ranks (MSIC, MSEC and MSWC), which were set from the best performances in each lift, so that an elite performance scores the same whichever lift it's in. A 10-minute snatch with one hand change is 1.</p>
-    <table class="rk-mini"><thead><tr><th>Lift</th><th>10–12 min</th><th>30–60 min</th></tr></thead><tbody id="m-factors"></tbody></table>
-    <ul class="small">
-      <li>Free hand switching is worth about <span id="m-switch">29</span>% more pace than one hand change, from the 12-minute free-switch snatch tables against the 10-minute ones.</li>
-      <li>IKMF's 10-minute single-bell Games tables were set by hand, so for those lifts the factors come from IKMF's marathon tables, which a statistician worked out from international results. WKSF's 10-minute one arm long cycle, the one independent check, agrees with them to within 5%.</li>
-      <li>Two-bell factors for 30-minute sets rest on IKMF alone, three classes per lift, so treat them with more caution.</li>
-      <li>Checked against the best results on this site: in every marathon lift the very best performances sit 0–15% above the federations' elite ranks (men's 60-minute one arm jerk about 30%), so the elite ranks are a fair, slightly cautious yardstick.</li>
-    </ul>
-    <h3>What it doesn't cover</h3>
-    <p>Technical demand (the dots) isn't in the index: it decides how long a rank takes to reach, not how the standards compare. Nor are age, injury history or how much a lifter can train. The index shows where a federation asks for more or less than its neighbours; it isn't a verdict on any lifter.</p>
+    <h3>Why not compare lifts?</h3>
+    <p>Lifts go at different speeds (a jerk or snatch is quicker than a long cycle or double half snatch), make different demands on technique and mobility, and suit different lifters. Putting a snatch rank and a long cycle rank on one scale would need a judgement about each lift, so this page doesn't try. Within one lift, the federations' numbers can be compared directly.</p>
   </div>
 </dialog>
 </main>
 <footer id="site-footer" class="site-footer"></footer>
-<script src="assets/js/config.js?v=202612270933"></script>
-<script src="assets/js/common.js?v=202612270933"></script>
-<script src="assets/js/rankings.js?v=202612270933"></script>
+<script src="assets/js/config.js?v=202612271015"></script>
+<script src="assets/js/common.js?v=202612271015"></script>
+<script src="assets/js/rankings.js?v=202612271015"></script>
 </body>
 </html>
