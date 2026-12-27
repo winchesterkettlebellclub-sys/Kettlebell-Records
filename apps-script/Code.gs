@@ -85,13 +85,7 @@ function setup() {
     .filter(function (h) { return !/^(timestamp|result number|duplicate check|site status|submitted via)$/i.test(String(h).trim()) && String(h).trim(); });
   tab_(SETTINGS.importTab, IMPORT_EXTRA.concat(heads));
   tab_(SETTINGS.importLogTab, ['When', 'Source', 'Added', 'Held for checking', 'Skipped as duplicates', 'Details']);
-  var ev = tab_(SETTINGS.eventsTab, EVENT_HEADERS);
-  var eh = headers_(ev);
-  [['level', EVENT_LEVELS], ['date status', EVENT_DATE_STATUS]].forEach(function (x) {
-    var c = eh.indexOf(x[0]) + 1;
-    if (c) ev.getRange(2, c, ev.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(x[1], true).setAllowInvalid(true).build());
-  });
-  ev.getRange('C:D').setNumberFormat('yyyy-mm-dd'); ev.getRange('N:N').setNumberFormat('yyyy-mm-dd');
+  setupEvents_();
   var p = tab_(SETTINGS.privateTab, ['Received', 'Name', 'Email', 'About', 'Sheet row']);
   p.setTabColor('#d7262e');
   folder_();
@@ -103,11 +97,38 @@ function setup() {
   return 'Ready. Now deploy as a web app (Deploy > New deployment).';
 }
 
+/** Creates the Events tab (and the private contact tab) if they're missing. Safe to run again. */
+function setupEvents_() {
+  var ev = tab_(SETTINGS.eventsTab, EVENT_HEADERS);
+  var eh = headers_(ev);
+  [['level', EVENT_LEVELS], ['date status', EVENT_DATE_STATUS]].forEach(function (x) {
+    var c = eh.indexOf(x[0]) + 1;
+    if (c && ev.getMaxRows() > 1) ev.getRange(2, c, ev.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(x[1], true).setAllowInvalid(true).build());
+  });
+  ev.getRange('C:D').setNumberFormat('yyyy-mm-dd'); ev.getRange('N:N').setNumberFormat('yyyy-mm-dd');
+  tab_(SETTINGS.privateTab, ['Received', 'Name', 'Email', 'About', 'Sheet row']).setTabColor('#d7262e');
+  return ev;
+}
+
+/** Menu: Kettlebell Records > Set up the Events tab */
+function setupEventsFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var ev = setupEvents_();
+    SpreadsheetApp.getActive().setActiveSheet(ev);
+    ui.alert('The Events tab is ready.\n\nPaste the rows of EVENTS-SEED.csv under the headings (or use File > Import > Upload > "Insert new sheet(s)" and copy them across), then publish this tab as CSV.');
+  } catch (err) {
+    ui.alert('Couldn\'t set up the Events tab: ' + err.message);
+  }
+}
+
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Kettlebell Records')
     .addItem('Import rows from the Import tab', 'importFromTab')
     .addItem('Check for duplicate results now', 'checkDuplicatesNow')
     .addItem('Apply all approved additional info', 'applyApprovedInfo')
+    .addSeparator()
+    .addItem('Set up the Events tab', 'setupEventsFromMenu')
     .addToUi();
 }
 
