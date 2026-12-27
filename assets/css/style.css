@@ -177,7 +177,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 /* ---------- tags ---------- */
 .tag { display: inline-flex; align-items: center; gap: .3rem; font: 700 .72rem/1 var(--body); text-transform: uppercase; letter-spacing: .06em; padding: .28rem .5rem; border-radius: 4px; background: var(--chalk); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
 .tag-gold { background: var(--gold); color: #17191c; border-color: var(--gold); }
-.tag-green { background: rgba(31,138,76,.12); color: var(--green); border-color: rgba(31,138,76,.3); }
+.tag-green { background: transparent; color: var(--ink); border-color: var(--muted); } /* neutral: green is the 24kg bell */
+.tag-rank { background: var(--t5); color: var(--t5-ink); border-color: var(--t5); }
 .tag-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
 .tag-dark { background: var(--iron); color: #fff; border-color: var(--iron); }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -465,8 +466,18 @@ body.theme-eka { --iron: #0c3b5e; --iron-2: #082a44; }
 .rk-bartrack i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .55; }
 .rk-axis { position: relative; height: 1rem; font-size: .75rem; color: var(--muted); }
 .rk-axis span { position: absolute; transform: translateX(-50%); }
-.rk-fedtag { font: 700 .7rem/1 var(--body); letter-spacing: .05em; padding: .13rem .33rem; border-radius: 3px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-/* federations: neutral outlined labels, so no federation shares a bell colour */
+/* Federation labels: the federation's own emblem on a white chip (so logos read in dark mode too) */
+.fedtag { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; background: #fff; color: #17191c; font: 700 .72rem/1 var(--body); letter-spacing: .04em; padding: .2em .55em .2em .35em; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; min-height: 1.85em; box-sizing: border-box; }
+.fedtag::before { content: ""; flex: none; width: 1.45em; height: 1.45em; background: center / contain no-repeat; }
+.fedtag[data-fed="IUKL"]::before { background-image: url(../img/feds/iukl.png); }
+.fedtag b { font-weight: 700; }
+.fedtag[data-fed="WKSF"] { padding: .2em .6em; }
+.fedtag[data-fed="WKSF"]::before { background-image: url(../img/feds/wksf.png); width: 3.3em; }
+.fedtag[data-fed="WKSF"] b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fedtag[data-fed="IKMF"]::before { background-image: url(../img/feds/ikmf.png); }
+.fedtag[data-fed="IKO"] { padding-left: .5em; } .fedtag[data-fed="IKO"]::before { display: none; }
+h3 > .fedtag, .rk-lhead .fedtag { font-size: 1rem; }
+.seg .fedtag { box-shadow: none; }
 .rk-take { border-top: 1px solid var(--line); padding-top: .8rem; }
 .rk-take p { margin: 0; }
 

@@ -36,7 +36,7 @@
     var s = EV.d(e.start), en = EV.d(e.end || e.start), M = EV.MONTHS, prov = e.status === 'Provisional';
     var day = prov ? M[s.getMonth()].slice(0, 3) : +s === +en ? s.getDate() : s.getMonth() === en.getMonth() ? s.getDate() + '–' + en.getDate() : s.getDate() + '+';
     var tags = '<span class="tag tag-dark">' + esc((LEVELS.filter(function (l) { return l[0] === e.level; })[0] || [0, e.level])[1]) + '</span>' +
-      (e.fed ? '<span class="tag">' + esc(e.fed) + '</span>' : '') +
+      (e.fed ? (e.fed.trim().toUpperCase() === fedOf(e) ? K.fed(fedOf(e)) : '<span class="tag">' + esc(e.fed) + '</span>') : '') +
       (prov ? '<span class="tag tag-warn">Dates to be confirmed</span>' : '') +
       (e.status === 'Cancelled' || e.status === 'Postponed' ? '<span class="tag tag-warn">' + esc(e.status) + '</span>' : '') +
       (EV.isUK(e) ? '<span class="tag">UK</span>' : '');

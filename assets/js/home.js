@@ -57,7 +57,7 @@
         '<div class="feat-score">' + K.kb(r.kb, 'kb-lg') + '<div><span class="big num">' + K.fmt(r.score) + '</span> <span class="unit">' + K.unit(r) + '</span><div class="muted small">' + esc(K.bellsLabel(r)) + '</div></div></div>' +
         '<dl class="facts">' + (cat ? '<dt>Category</dt><dd>' + esc(cat) + '</dd>' : '') + (r.nat ? '<dt>Country</dt><dd>' + esc(r.nat) + '</dd>' : '') +
         (K.where(r) ? '<dt>Event</dt><dd>' + esc(K.where(r)) + '</dd>' : '') + (r.club ? '<dt>Club</dt><dd>' + esc(r.club) + '</dd>' : '') + '</dl>' +
-        '<div class="tags">' + (r.rank ? '<span class="tag tag-gold">' + esc(r.rank) + '</span>' : '') + (r.rat ? '<span class="tag tag-green">✓ Ratified</span>' : '') + (K.isTest(r) ? '<span class="tag">Test set</span>' : '') + '</div>' +
+        '<div class="tags">' + (r.rank ? '<span class="tag tag-rank">' + esc(r.rank) + '</span>' : '') + (r.rat ? '<span class="tag tag-green">✓ Ratified</span>' : '') + (K.isTest(r) ? '<span class="tag">Test set</span>' : '') + '</div>' +
         '<div class="feat-nav"><button type="button" class="btn btn-ghost btn-small" data-prev aria-label="Previous lift">←</button>' +
         '<button type="button" class="btn btn-ghost btn-small" data-next aria-label="Next lift">→</button>' +
         '<button type="button" class="btn btn-dark btn-small" data-id="' + r.id + '">Full result</button>' +

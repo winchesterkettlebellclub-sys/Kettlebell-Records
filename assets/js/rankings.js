@@ -131,12 +131,12 @@
     if (!bw) { out.innerHTML = '<p class="muted">Enter your bodyweight to see the ranks for your class.</p>'; return; }
     var cards = FEDS.map(function (fed) {
       var all = calcTables().filter(function (t) { return t.fed === fed; });
-      if (!all.length) return '<div class="rk-fed rk-none"><h3>' + fed + '</h3><p>No ' + fed + ' ranks for this lift.</p></div>';
+      if (!all.length) return '<div class="rk-fed rk-none"><h3>' + K.fed(fed) + '</h3><p>No ' + fed + ' ranks for this lift.</p></div>';
       var tabs = all.filter(function (t) { return ageOk(t, age) && (pen || bellsOf(t).indexOf(C.kb) >= 0); });
       if (!tabs.length) {
         var kbs = {}; all.filter(function (t) { return ageOk(t, age); }).forEach(function (t) { bellsOf(t).forEach(function (k) { kbs[k] = 1; }); });
         var list = Object.keys(kbs).map(Number).sort(function (a, b) { return a - b; });
-        return '<div class="rk-fed rk-none"><h3>' + fed + '</h3><p>' + (list.length ? 'No ' + fed + ' ranks with ' + C.kb + 'kg. Ranks are given with ' + list.map(function (k) { return k + 'kg'; }).join(', ') + '.' : 'No ' + fed + ' ranks for this age.') + '</p></div>';
+        return '<div class="rk-fed rk-none"><h3>' + K.fed(fed) + '</h3><p>' + (list.length ? 'No ' + fed + ' ranks with ' + C.kb + 'kg. Ranks are given with ' + list.map(function (k) { return k + 'kg'; }).join(', ') + '.' : 'No ' + fed + ' ranks for this age.') + '</p></div>';
       }
       // best rank achieved across the tables that apply, and the next rank to aim for
       var best = null, next = null, rows = [];
@@ -151,11 +151,11 @@
           if (!isNaN(score) && score >= n) { if (!best || o.tier > best.tier) best = o; }
         });
       });
-      if (!rows.length) return '<div class="rk-fed rk-none"><h3>' + fed + '</h3><p>No ' + fed + ' class for ' + bw + 'kg.</p></div>';
+      if (!rows.length) return '<div class="rk-fed rk-none"><h3>' + K.fed(fed) + '</h3><p>No ' + fed + ' class for ' + bw + 'kg.</p></div>';
       var above = rows.filter(function (o) { return (!best || o.tier > best.tier) && (isNaN(score) || o.n > score); }).sort(function (a, b) { return a.tier - b.tier || a.n - b.n; });
       next = above[0];
       var top = rows.slice().sort(function (a, b) { return b.tier - a.tier; })[0];
-      var h = '<div class="rk-fed' + (best ? ' rk-got' : '') + '"><h3>' + fed + '</h3>';
+      var h = '<div class="rk-fed' + (best ? ' rk-got' : '') + '"><h3>' + K.fed(fed) + '</h3>';
       if (isNaN(score)) h += '<p class="muted">Enter your ' + unit + ' to see your rank.</p>';
       else if (best) h += '<div class="rk-badge" data-tier="' + Math.round(best.tier) + '">' + esc(rankName(fed, best.r)) + '</div>' +
         '<p class="small muted">' + esc(classLabel(best.cls)) + (best.t.age !== 'Open' ? ' · ' + AGE_LABEL[best.t.age] + ' table' : '') + ' · needs ' + best.n + ' ' + unit + '</p>';
@@ -196,7 +196,7 @@
   ];
   function ladder() {
     var grid = document.getElementById('ladder-grid');
-    var h = '<div class="rk-lrow rk-lhead"><div></div>' + FEDS.map(function (f) { return '<div title="' + esc(FED_NAME[f]) + '">' + f + '</div>'; }).join('') + '<div>What it represents</div></div>';
+    var h = '<div class="rk-lrow rk-lhead"><div></div>' + FEDS.map(function (f) { return '<div>' + K.fed(f) + '</div>'; }).join('') + '<div>What it represents</div></div>';
     LADDER.forEach(function (row) {
       h += '<div class="rk-lrow" data-tier="' + row[0] + '"><div class="rk-ltier"><b>' + row[1] + '</b></div>' + FEDS.map(function (f, i) {
         var nm = row[2][i];
@@ -223,7 +223,7 @@
   var X = { fed: 'WKSF', g: 'M', lift: 'SN|10', age: 'Open', kb: null, view: 'reps' };
   function explorerSetup() {
     var fs = document.getElementById('x-fed');
-    fs.innerHTML = FEDS.map(function (f) { return '<button type="button" data-v="' + f + '" aria-pressed="' + (f === X.fed) + '">' + f + '</button>'; }).join('');
+    fs.innerHTML = FEDS.map(function (f) { return '<button type="button" data-v="' + f + '" aria-pressed="' + (f === X.fed) + '">' + K.fed(f) + '</button>'; }).join('');
     seg('x-fed', function (v) { X.fed = v; xLifts(); });
     seg('x-g', function (v) { X.g = v; xLifts(); });
     document.getElementById('x-lift').addEventListener('change', function (e) { X.lift = e.target.value; xAges(); });
@@ -345,7 +345,7 @@
     var unit = scoreUnit(bars[0].t.lift);
     el.innerHTML = bars.map(function (b) {
       var t = b.t;
-      return '<div class="rk-bar"><div class="rk-barlab"><span class="rk-fedtag" data-fed="' + t.fed + '">' + t.fed + '</span> <b>' + esc(grade(t) + rankName(t.fed, b.r)) + '</b> <span class="muted">' +
+      return '<div class="rk-bar"><div class="rk-barlab">' + K.fed(t.fed) + ' <b>' + esc(grade(t) + rankName(t.fed, b.r)) + '</b> <span class="muted">' +
         esc(classLabel(b.cls)) + ' · ' + K.fmt(b.n) + ' ' + unit + ' with ' + bellsLabel(t, b.kb) + (t.unit === 'ikmf' ? ' (IKMF ranks are in points: any bell in its range)' : '') + '</span></div>' +
         '<div class="rk-bartrack"><div class="rk-barfill" style="width:' + (b.p / max * 100) + '%;background:' + K.kbColor(b.kb) + '"></div><b>' + K.fmt(Math.round(b.p)) + '</b></div></div>';
     }).join('');

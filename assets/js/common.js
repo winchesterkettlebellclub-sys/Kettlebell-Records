@@ -30,6 +30,9 @@
   var KB_PATH = 'M229 0L283 9L315 17L334 26L347 34L356 43L363 51L369 60L374 68L377 77L379 86L381 94L382 103L383 111L383 120L384 128L384 137L384 146L385 154L385 163L386 171L387 180L388 188L388 197L388 205L389 214L389 222L389 231L390 240L390 248L390 257L391 265L392 274L392 282L392 291L393 300L394 308L394 317L394 325L395 334L396 342L397 351L398 359L398 368L399 376L399 385L399 394L398 402L397 411L396 419L394 428L392 436L390 445L386 454L383 462L379 471L375 479L370 488L365 496L359 505L352 513L351 520L48 516L43 507L37 498L31 490L26 481L22 473L18 464L14 456L11 447L9 438L6 430L4 421L3 413L2 404L1 396L1 387L1 379L1 370L2 362L3 353L4 344L5 336L6 327L6 319L6 310L7 302L7 293L8 284L8 276L9 267L10 259L10 250L10 242L11 233L11 225L11 216L12 208L12 199L12 190L13 182L14 173L14 165L15 156L16 148L16 139L16 130L17 122L17 113L18 105L19 96L20 88L22 79L26 71L30 62L35 54L42 45L51 36L62 28L79 19L108 11L156 2L171 0ZM215 67L260 73L286 80L297 86L304 93L308 99L311 106L312 112L313 118L312 125L312 131L311 138L311 144L310 150L308 157L306 163L302 170L298 176L290 182L279 189L129 192L116 187L107 180L101 174L96 168L93 161L91 155L90 148L89 142L88 136L88 129L88 123L87 116L88 110L90 103L94 97L98 91L106 84L121 78L152 71L185 67Z';
   var KB_COL = { 4: '#f7a8c8', 6: '#f7a8c8', 8: '#ec5f9e', 10: '#7fb2e5', 12: '#2b6fd6', 14: '#2aa39a', 16: '#f2b705', 18: '#9b7fd9',
     20: '#6b3fb3', 22: '#8bbf3a', 24: '#1f8a4c', 26: '#f2a65a', 28: '#ec7a1c', 30: '#e2553f', 32: '#d7262e' };
+  // Federation label with its emblem (IKO: name only, no logo yet)
+  var FED_FULL = { IUKL: 'International Union of Kettlebell Lifting', WKSF: 'World Kettlebell Sport Federation', IKMF: 'International Kettlebell Marathon Federation', IKO: 'International Kettlebell Organisation' };
+  KBR.fed = function (f) { return '<span class="fedtag" data-fed="' + f + '" title="' + (FED_FULL[f] || f) + '"><b>' + f + '</b></span>'; };
   KBR.kbColor = function (kg) { return KB_COL[kg] || (kg > 32 ? '#5a5f66' : '#9aa1a8'); };
   var LIGHT = { 4: 1, 6: 1, 10: 1, 16: 1, 22: 1, 26: 1 };
   var uid = 0;
@@ -168,7 +171,7 @@
     opts = opts || {};
     var tags = [];
     if (opts.record) tags.push('<span class="tag tag-gold">★ Category best</span>');
-    if (r.rank) tags.push('<span class="tag tag-gold">' + esc(r.rank) + '</span>');
+    if (r.rank) tags.push('<span class="tag tag-rank">' + esc(r.rank) + '</span>');
     if (r.video) tags.push('<span class="tag tag-dark">▶ Video</span>');
     if (r.rat) tags.push('<span class="tag tag-green">✓ Ratified</span>');
     if (KBR.isTest(r)) tags.push('<span class="tag">Test set</span>');
@@ -195,7 +198,7 @@
     var kg = (a.ranks && a.ranks[0] && a.ranks[0].kb) || 24;
     return '<a class="card hof-card" href="' + KBR.athleteHref(a.name) + '"><div class="hof-photo">' +
       (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '" loading="lazy">' : '<span class="initials">' + esc(KBR.initials(a.name)) + '</span>' + KBR.kb(kg)) +
-      '<span class="rank-badge tag tag-gold">' + esc(top) + '</span></div>' +
+      '<span class="rank-badge tag tag-rank">' + esc(top) + '</span></div>' +
       '<div class="hof-body"><strong>' + esc(a.name) + '</strong><small>' + esc([KBR.nation(a.nat), sub.join(' · ')].filter(Boolean).join(' · ')) + '</small>' +
       (a.certs && a.certs.some(function (c) { return c.img; }) ? '<span class="tags"><span class="tag tag-dark">Certificate</span></span>' : '') + '</div></a>';
   };
@@ -261,7 +264,7 @@
       '<div><span class="eyebrow">' + esc([KBR.liftLabel(r), KBR.bellsLabel(r)].filter(Boolean).join(' · ')) + '</span>' +
       '<h2><a href="' + href + '">' + esc(r.name) + '</a></h2>' +
       '<div class="feat-score" style="margin-top:.6rem">' + KBR.kb(r.kb, 'kb-lg') + '<div><span class="big num">' + KBR.fmt(r.score) + '</span> <span class="unit">' + KBR.unit(r) + '</span></div></div></div>' +
-      '<div class="tags">' + standing + (r.rank ? '<span class="tag tag-gold">' + esc(r.rank) + '</span>' : '') + (r.rat ? '<span class="tag tag-green">✓ Ratified</span>' : '') + (KBR.isTest(r) ? '<span class="tag">Test set</span>' : '') + '</div>' +
+      '<div class="tags">' + standing + (r.rank ? '<span class="tag tag-rank">' + esc(r.rank) + '</span>' : '') + (r.rat ? '<span class="tag tag-green">✓ Ratified</span>' : '') + (KBR.isTest(r) ? '<span class="tag">Test set</span>' : '') + '</div>' +
       KBR.partsHTML(r) +
       (r.flags ? '<div class="warn"><strong>This result needs checking</strong>' + r.flags.map(function (x) { return esc(x[1]); }).join('<br>') + '</div>' : '') +
       (r.over_ikmf_rpm ? '<p class="small muted">Faster than the IKMF maximum average of ' + r.over_ikmf_rpm + ' reps a minute, so some reps would not count under IKMF marathon rules.</p>' : '') +

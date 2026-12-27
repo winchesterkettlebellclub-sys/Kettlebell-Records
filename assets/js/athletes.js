@@ -17,7 +17,7 @@
       if (!tiers[t]) return;
       // alphabetical by surname within each rank, so nobody is put first
       var list = tiers[t].sort(function (a, b) { return a.name.split(' ').pop().localeCompare(b.name.split(' ').pop()); });
-      html += '<div class="tier-head"><span class="tag tag-gold">' + esc(t) + '</span><h2>' + esc(K.RANKS[t] || t) + '</h2><span class="line"></span><span class="muted small">' + list.length + '</span></div>' +
+      html += '<div class="tier-head"><span class="tag tag-rank">' + esc(t) + '</span><h2>' + esc(K.RANKS[t] || t) + '</h2><span class="line"></span><span class="muted small">' + list.length + '</span></div>' +
         '<div class="hof">' + list.map(K.hofCard).join('') + '</div>';
     });
     root.innerHTML = html || '<p class="muted">No ranked athletes yet.</p>';
@@ -48,7 +48,7 @@
     });
 
     var html = '<div class="profile-head"><div class="hof-photo">' + (a && a.photo ? '<img src="' + esc(a.photo) + '" alt="">' : '<span class="initials">' + esc(K.initials(shown)) + '</span>' + K.kb(24)) + '</div><div>' +
-      '<div class="tags" style="margin-bottom:.6rem">' + (a ? '<span class="tag tag-gold">' + esc(K.RANKS[a.top] || a.top) + '</span>' : '') +
+      '<div class="tags" style="margin-bottom:.6rem">' + (a ? '<span class="tag tag-rank">' + esc(K.RANKS[a.top] || a.top) + '</span>' : '') +
       (held.length ? '<span class="tag tag-dark">★ Best in ' + held.length + ' categor' + (held.length === 1 ? 'y' : 'ies') + '</span>' : '') + '</div>' +
       '<p class="muted">Is this you? <a href="submit.html?name=' + encodeURIComponent(shown) + '">Add a result, certificate or photo</a>.</p></div></div>';
     if (a && a.certs && a.certs.length) {

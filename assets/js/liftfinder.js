@@ -121,7 +121,7 @@
           return '<li><a href="calendar.html?fed=' + (/\b(IKMF|IUKL|WKSF|IKO)\b/i.test(e.fed || '') ? fed : '') + '#cal-list">' + esc(e.name) + '</a> <span class="muted">' + esc(EV.dateText(e)) + (e.country ? ', ' + esc(e.country) : '') + '</span></li>';
         }).join('') + (listed.length > 3 ? '<li class="muted">and ' + (listed.length - 3) + ' more</li>' : '') +
           (maybe.length ? '<li class="muted">' + maybe.map(function (e) { return esc(e.name); }).join(', ') + ': lifts not yet announced</li>' : '');
-        rows.push('<div class="lf-fed"><div class="lf-fedhead"><span class="rk-fedtag" data-fed="' + fed + '">' + fed + '</span>' +
+        rows.push('<div class="lf-fed"><div class="lf-fedhead">' + K.fed(fed) +
           '<span class="lf-cat">' + (cls ? esc(classLabel(cls)) : '') + (ageTab !== 'Open' ? ' · ' + AGE_LABEL[ageTab] : '') + '</span>' +
           (pen ? '' : '<span class="lf-bells">' + bl.map(function (k) { return K.kb(k, 'kb-sm'); }).join('') + (t0.unit === 'ikmf' ? '<small class="muted"> any of these, in points</small>' : '') + '</span>') + '</div>' +
           '<div class="lf-targets"><span class="lf-lab">' + (pen ? 'Rank targets' : 'Rank targets with ' + (t0.nb === 2 ? '2 × ' : '') + kb + 'kg') + '</span>' +
