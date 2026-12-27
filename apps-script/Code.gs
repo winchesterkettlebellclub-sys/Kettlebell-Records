@@ -191,14 +191,14 @@ function addResult_(data) {
   var fix = data.fix ? recordCorrection_(sh, data, row, rowNum, name) : null;
   if (fix) status = fix.status;
 
-  if (data.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), name, String(data.email).slice(0, 200), row['Lift'], rowNum]);
+  if (data.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), name, String(data.email).slice(0, 200), row['Lift'], rowNum].map(plain_));
 
   var cert = saveFile_(data.cert, name + ' - certificate'), photo = saveFile_(data.photo, name + ' - photo');
   if (row['Rank achieved'] || cert || photo) {
     ss.getSheetByName(SETTINGS.athletesTab).appendRow(['Pending', new Date(), name, String(row['Gender'] || '').charAt(0),
       row['Nationality'] || '', row['Club'] || '', row['Rank achieved'] || '', row['Federation rules applied (if known)'] || '',
       row['Lift'] + (row['Duration (minutes)'] ? ' ' + row['Duration (minutes)'] + "'" : ''), row['Year (for this result)'] || '',
-      cert ? cert.getUrl() : '', photo ? photo.getUrl() : '', photo ? 'Yes' : '', '', rowNum]);
+      cert ? cert.getUrl() : '', photo ? photo.getUrl() : '', photo ? 'Yes' : '', '', rowNum].map(plain_));
   }
   notify_((status ? '[Check] ' : '') + (fix ? 'Correction: ' : 'New result: ') + name + ', ' + row['Lift'],
     name + '\n' + row['Lift'] + (row['Duration (minutes)'] ? ', ' + row['Duration (minutes)'] + ' min' : '') + ', ' + (row['Weight of each kettlebell (kg)'] || '') + 'kg\n' +
@@ -248,8 +248,8 @@ function addInfo_(data) {
     for (var k in INFO_FIELDS) if (INFO_FIELDS[k] === h) return String(f[k] || '').slice(0, 500);
     return '';
   });
-  sh.appendRow(vals);
-  if (data.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), data.name || '', String(data.email).slice(0, 200), 'Additional info: ' + (data.lift || ''), data.row || '']);
+  sh.appendRow(vals.map(plain_));   // never a formula
+  if (data.email) ss.getSheetByName(SETTINGS.privateTab).appendRow([new Date(), String(data.name || '').slice(0, 100), String(data.email).slice(0, 200), 'Additional info: ' + String(data.lift || '').slice(0, 120), Number(data.row) || ''].map(plain_));
   if (data.note !== 'From a repeat submission')
     notify_('Additional info for ' + (data.name || 'a result'), (data.lift || '') + '\n' + Object.keys(f).map(function (k) { return INFO_FIELDS[k] + ': ' + f[k]; }).join('\n') +
       (data.note ? '\nNote: ' + data.note : '') + '\n\nApprove it on the "' + SETTINGS.infoTab + '" tab (Status > Approved).');
@@ -303,8 +303,8 @@ function applyInfoRow_(infoSheet, r) {
   function fill(header, value) {
     var c = col(header); if (!c || value === '' || value == null) return;
     var cell = res.getRange(target, c), cur = cell.getValue();
-    if (cur === '' || cur == null) { cell.setValue(value); done.push(header.split(',')[0]); }
-    else if (header.indexOf('Video URL') === 0 && String(cur).indexOf(value) < 0) { cell.setValue(cur + ' ' + value); done.push('Video (added)'); }
+    if (cur === '' || cur == null) { cell.setValue(plain_(value)); done.push(header.split(',')[0]); }
+    else if (header.indexOf('Video URL') === 0 && String(cur).indexOf(value) < 0) { cell.setValue(plain_(cur + ' ' + value)); done.push('Video (added)'); }
     else skipped.push(header.split(',')[0]);
   }
   Object.keys(INFO_TARGET).forEach(function (k) { fill(INFO_TARGET[k], info[k]); });
@@ -318,7 +318,7 @@ function applyInfoRow_(infoSheet, r) {
     if (done.indexOf('Age (at the time of this result)') > -1) res.getRange(target, col('Select one option:')).setValue('Give exact age');
   }
   infoSheet.getRange(r, 1).setValue('Applied');
-  if (skipped.length) infoSheet.getRange(r, INFO_HEADERS.indexOf('Note') + 1).setValue((info['Note'] ? info['Note'] + ' | ' : '') + 'Already filled, not changed: ' + skipped.join(', '));
+  if (skipped.length) infoSheet.getRange(r, INFO_HEADERS.indexOf('Note') + 1).setValue(plain_((info['Note'] ? info['Note'] + ' | ' : '') + 'Already filled, not changed: ' + skipped.join(', ')));
 }
 
 /* ------------------------------------------------------------------ corrections */
