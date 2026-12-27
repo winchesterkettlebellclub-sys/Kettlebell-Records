@@ -1,4 +1,4 @@
-# Refreshes data/results.json and data/athletes.json from the Google Sheet.
+# Refreshes data/results.json, data/athletes.json and data/events.json from the Google Sheet.
 # Runs every 30 minutes, when the submit form asks it to, and when you press "Run workflow"
 # (Actions tab > Update results data > Run workflow). It only commits when something changed.
 name: Update results data
@@ -33,13 +33,14 @@ jobs:
         env:
           RESULTS_CSV_URL: ${{ vars.RESULTS_CSV_URL }}
           ATHLETES_CSV_URL: ${{ vars.ATHLETES_CSV_URL }}
+          EVENTS_CSV_URL: ${{ vars.EVENTS_CSV_URL }}
         run: python3 scripts/build_data.py
       - name: Commit if anything changed
         run: |
           if git diff --quiet -- data/; then echo "No change"; exit 0; fi
           git config user.name "results-bot"
           git config user.email "results-bot@users.noreply.github.com"
-          git add data/results.json data/athletes.json
+          git add data/results.json data/athletes.json data/events.json
           git commit -m "Update results data"
           git push
           # ask GitHub Pages to republish (harmless if it already does so on push)
