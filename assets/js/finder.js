@@ -127,6 +127,9 @@
     root.querySelector('#disc-bar').innerHTML = opts.map(function (o) {
       return '<button type="button" class="chip chip-lg" data-set="d" data-val="' + o[0] + '" aria-pressed="' + (String(S.d || '') === o[0]) + '">' + o[1] + (o[0] ? ' <span class="count">' + dc[o[0]] + '</span>' : '') + '</button>';
     }).join('');
+    // on a phone the bar scrolls sideways: keep the chosen lift in view
+    var bar = root.querySelector('#disc-bar'), on = bar.querySelector('[aria-pressed="true"]');
+    if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
   }
 
   /* ---------- results ---------- */

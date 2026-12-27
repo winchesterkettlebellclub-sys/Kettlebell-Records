@@ -11,8 +11,9 @@
   var NAMES = { LC: 'Double Long Cycle', OALC: 'One Arm Long Cycle', J: 'Double Jerk', OAJ: 'One Arm Jerk', SN: 'Snatch', OAHS: 'One Arm Half Snatch', DHS: 'Double Half Snatch',
     DSPP: 'Double Strict Push Press', LCPP: 'Double Long Cycle Push Press', BI: 'Biathlon', PEN: 'Pentathlon', DPEN: 'Double Bell Pentathlon' };
   var ORDER = ['LC', 'OALC', 'J', 'OAJ', 'SN', 'BI', 'OAHS', 'DHS', 'LCPP', 'DSPP', 'PEN', 'DPEN'];
-  var S = { g: 'M', age: 35, bw: 80, kb: 24, feds: { IUKL: 1, WKSF: 1, IKMF: 1, IKO: 1 }, durs: { '10': 1, '5': 1, '30': 1, '60': 1, pen: 1 }, nb: 0 };
-  var T = [], R = [], E = [], TECH = {};
+  var S = { g: 'M', age: 35, bw: 80, kb: 0, feds: { IUKL: 1, WKSF: 1, IKMF: 1, IKO: 1 }, durs: { '10': 1, '5': 1, '30': 1, '60': 1, pen: 1 }, nb: 0 };
+  var STD = [8, 12, 16, 20, 24, 28, 32, 40];   // points tables take 2kg steps too: targets are listed for these
+  var T = [], R = [], E = [], TECH = {}, OPEN = {};   // OPEN: the lifts unfolded, kept while the answers above change
 
   var IUKL_NAME = { MSIC: 'Pro I', MS: 'Pro II', CMS: 'Pro III', 'Rank 1': 'Amateur I', 'Rank 2': 'Amateur II', 'Rank 3': 'Amateur III', 'Youth 1': 'Youth I', 'Youth 2': 'Youth II', 'Youth 3': 'Youth III' };
   function rankLabel(fed, r) { return fed === 'IUKL' ? IUKL_NAME[r] || r : fed === 'WKSF' && r === 'MSIC' ? 'MSEC' : r; }
@@ -86,62 +87,81 @@
     });
     var cards = [], total = 0;
     keys.forEach(function (key) {
-      var l = key.split('|')[0], d = +key.split('|')[1] || null, rows = [];
+      var l = key.split('|')[0], d = +key.split('|')[1] || null, rows = [], at = [];
       FEDS.forEach(function (fed) {
         var tabs = groups[key].filter(function (t) { return t.fed === fed; });
         if (!tabs.length) return;
-        // the heaviest bell this lifter can use here, and every table that applies with it
-        var bells = {}; tabs.forEach(function (t) { bellsOf(t).forEach(function (k) { if (k <= S.kb || t.unit === 'pen') bells[k] = 1; }); });
-        var pen = l === 'PEN' || l === 'DPEN';
-        var bl = Object.keys(bells).map(Number).sort(function (a, b) { return a - b; });
+        var pen = l === 'PEN' || l === 'DPEN', pts = tabs[0].unit === 'ikmf', nb = tabs[0].nb;
+        var all = {}; tabs.forEach(function (t) { bellsOf(t).forEach(function (k) { all[k] = 1; }); });
+        var ab = Object.keys(all).map(Number).sort(function (a, b) { return b - a; });
+        var bl = ab.filter(function (k) { return !S.kb || k <= S.kb; }), heavier = ab.filter(function (k) { return S.kb && k > S.kb; }).reverse();
         if (!bl.length && !pen) return;
-        var kb = pen ? null : bl[bl.length - 1];
-        var use = tabs.filter(function (t) { return pen || bellsOf(t).indexOf(kb) >= 0; });
-        var targets = [], cls = null, ageTab = 'Open', tbest = null;
-        use.forEach(function (t) {
-          var ci = classFor(t, bw); if (ci < 0) return;
-          if (!cls || t.age !== 'Open') { cls = t.classes[ci]; }
-          if (t.age !== 'Open') ageTab = t.age;
-          t.ranks.forEach(function (r, i) { var n = pen ? t.v[ci][i] : need(t, t.v[ci][i], kb); if (n != null) targets.push({ r: r, n: n, t: t }); });
-          if (!tbest || t.age === 'Open') tbest = { t: t, c: t.classes[ci] };
-        });
-        if (!targets.length) return;
-        // one target per tier (the age table's if there is one)
-        var byTier = {};
-        targets.forEach(function (x) { var k = TIER[x.r]; if (!byTier[k] || x.t.age !== 'Open') byTier[k] = x; });
-        var tl = Object.keys(byTier).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return byTier[k]; });
-        var allBells = {}; tabs.forEach(function (t) { bellsOf(t).forEach(function (k) { allBells[k] = 1; }); });
-        var ab = Object.keys(allBells).map(Number).sort(function (a, b) { return a - b; });
-        var heavier = ab.filter(function (k) { return k > S.kb; });
-        var t0 = tbest.t;
-        var open = ageTab === 'Youth' ? null : bestFor(t0, tbest.c, kb, null), aged = ageTab !== 'Open' && (BAND_FLOOR[ageTab] || ageTab === 'Youth') ? bestFor(t0, tbest.c, kb, ageTab) : null;
+        var std = bl.filter(function (k) { return STD.indexOf(k) >= 0; });
+        // the targets for one bell (kb null: pentathlon, any bells), from every table that applies with it
+        var lines = (pen ? [null] : pts && std.length ? std : bl).map(function (kb) {
+          var byTier = {}, L = { kb: kb, age: 'Open' };
+          tabs.forEach(function (t) {
+            if (kb != null && bellsOf(t).indexOf(kb) < 0) return;
+            var ci = classFor(t, bw); if (ci < 0) return;
+            if (!L.cls || t.age !== 'Open') L.cls = t.classes[ci];
+            if (t.age !== 'Open') L.age = t.age;
+            if (!L.t || t.age === 'Open') { L.t = t; L.c = t.classes[ci]; }
+            // one target per tier (the age table's if there is one)
+            t.ranks.forEach(function (r, i) {
+              var n = kb == null ? t.v[ci][i] : need(t, t.v[ci][i], kb), k = TIER[r];
+              if (n != null && (!byTier[k] || t.age !== 'Open')) byTier[k] = { r: r, n: n, t: t };
+            });
+          });
+          L.targets = Object.keys(byTier).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return byTier[k]; });
+          return L;
+        }).filter(function (L) { return L.targets.length; });
+        if (!lines.length) return;
+        var head = lines.filter(function (L) { return L.age !== 'Open'; })[0] || lines[0], ageTab = head.age;
+        function catText(L) { return classLabel(L.cls) + (L.age !== 'Open' ? ' · ' + AGE_LABEL[L.age] : ''); }
+        function bests(L, what) {
+          var a = L.age;
+          return (a === 'Youth' ? '' : recLine(bestFor(L.t, L.c, L.kb, null), 'Best' + what, L.t)) +
+            (a !== 'Open' ? recLine(bestFor(L.t, L.c, L.kb, a), (a === 'Youth' ? 'Junior' : AGE_LABEL[a]) + ' best' + what, L.t) : '');
+        }
+        // points tables compare every bell, so one best covers them all; elsewhere each bell has its own
+        var recs = pts || pen ? bests(head, ' on record') : lines.map(function (L) { return bests(L, ' with ' + (nb === 2 ? '2 × ' : '') + L.kb + 'kg'); }).join('');
         var evs = E.filter(function (e) { return EV.upcoming(e) && EV.fedMatch(e, fed) && EV.offers(e, l, d) !== false; });
         var listed = evs.filter(function (e) { return EV.offers(e, l, d) === true; }), maybe = evs.filter(function (e) { return EV.offers(e, l, d) === null; });
         var evHtml = listed.slice(0, 3).map(function (e) {
           return '<li><a href="calendar.html?fed=' + (/\b(IKMF|IUKL|WKSF|IKO)\b/i.test(e.fed || '') ? fed : '') + '#cal-list">' + esc(e.name) + '</a> <span class="muted">' + esc(EV.dateText(e)) + (e.country ? ', ' + esc(e.country) : '') + '</span></li>';
         }).join('') + (listed.length > 3 ? '<li class="muted">and ' + (listed.length - 3) + ' more</li>' : '') +
           (maybe.length ? '<li class="muted">' + maybe.map(function (e) { return esc(e.name); }).join(', ') + ': lifts not yet announced</li>' : '');
+        at.push(fed);
         rows.push('<div class="lf-fed"><div class="lf-fedhead">' + K.fed(fed) +
-          '<span class="lf-cat">' + (cls ? esc(classLabel(cls)) : '') + (ageTab !== 'Open' ? ' · ' + AGE_LABEL[ageTab] : '') + '</span>' +
-          (pen ? '' : '<span class="lf-bells">' + bl.map(function (k) { return K.kb(k, 'kb-sm'); }).join('') + (t0.unit === 'ikmf' ? '<small class="muted"> any of these, in points</small>' : '') + '</span>') + '</div>' +
-          '<div class="lf-targets"><span class="lf-lab">' + (pen ? 'Rank targets' : 'Rank targets with ' + (t0.nb === 2 ? '2 × ' : '') + kb + 'kg') + '</span>' +
-          tl.map(function (x) { return '<span class="lf-t" data-tier="' + Math.round(TIER[x.r]) + '"><b>' + esc(rankLabel(x.t.fed, x.r)) + '</b> ' + K.fmt(x.n) + '</span>'; }).join('') +
-          '<span class="muted small">' + unitOf(l) + '</span></div>' +
-          (heavier.length && !pen && t0.unit !== 'ikmf' ? '<p class="small muted lf-more">Higher ranks need ' + heavier.map(function (k) { return k + 'kg'; }).join(' or ') + '.</p>' : '') +
-          '<div class="lf-recs">' + (recLine(open, 'Best on record', t0) + recLine(aged, (ageTab === 'Youth' ? 'Junior' : AGE_LABEL[ageTab]) + ' best', t0) || '<span class="muted small">No ' + fed + ' results in this category on the site yet. <a href="submit.html">Be the first</a>.</span>') + '</div>' +
+          '<span class="lf-cat">' + esc(catText(head)) + '</span></div>' +
+          '<div class="lf-lab">Rank targets (' + unitOf(l) + ')</div>' +
+          lines.map(function (L) {
+            return '<div class="lf-targets">' + (L.kb ? '<span class="lf-with">' + (nb === 2 ? '<small>2 ×</small> ' : '') + K.kb(L.kb, 'kb-sm') + '</span>' : '') +
+              L.targets.map(function (x) { return '<span class="lf-t" data-tier="' + Math.round(TIER[x.r]) + '"><b>' + esc(rankLabel(x.t.fed, x.r)) + '</b> ' + K.fmt(x.n) + '</span>'; }).join('') +
+              (catText(L) !== catText(head) ? '<small class="muted">' + esc(catText(L)) + (L.age === 'Open' && head.age !== 'Open' ? ', open' : '') + '</small>' : '') + '</div>';
+          }).join('') +
+          (pts && bl.length > lines.length ? '<p class="small muted lf-more">Bells in 2kg steps count too, from ' + bl[bl.length - 1] + ' to ' + bl[0] + 'kg.</p>' : '') +
+          (heavier.length && !pen && !pts ? '<p class="small muted lf-more">Also offered with ' + heavier.map(function (k) { return k + 'kg'; }).join(' and ') + '.</p>' : '') +
+          '<div class="lf-recs">' + (recs || '<span class="muted small">No ' + fed + ' results in this category on the site yet. <a href="submit.html">Be the first</a>.</span>') + '</div>' +
           '<div class="lf-evs"><span class="lf-lab">Next events</span>' + (evHtml ? '<ul>' + evHtml + '</ul>' : ' <span class="muted small">None on the <a href="calendar.html">calendar</a> yet.</span>') + '</div></div>');
       });
       if (!rows.length) return;
       total += rows.length;
       var two = K.LIFT[l] && K.LIFT[l][2] === 2, pen = l === 'PEN' || l === 'DPEN';
       var sw = two || pen || l === 'BI' ? '' : d === 12 || (d && d > 10) ? ' · free hand switches' : d === 10 ? (groups[key].some(function (t) { return t.games; }) ? ' · one hand change (IKMF Games: free switches)' : ' · one hand change') : '';
-      cards.push('<article class="card lf-lift"><header><h2>' + esc(liftTitle(l, d)) + '</h2>' + pips(l) + '<span class="muted small">' + (two ? 'two bells' : 'one bell') + sw + '</span></header>' + rows.join('') + '</article>');
+      cards.push({ key: key, html: '<summary><span class="lf-name"><h2>' + esc(liftTitle(l, d)) + '</h2><span class="muted small">' + (two ? 'two bells' : 'one bell') + sw + '</span></span>' +
+        '<span class="lf-at">' + at.map(K.fed).join('') + '</span></summary><div class="lf-body">' +
+        (TECH[l] ? '<p class="lf-tech"><span class="lf-lab">Technical demand</span>' + pips(l) + ' <span class="muted small">' + TECH[l] + ' of 6</span></p>' : '') +
+        '<div class="lf-feds">' + rows.join('') + '</div></div></details>' });
     });
     var fedCount = {}; keys.forEach(function (k) { groups[k].forEach(function (t) { fedCount[t.fed] = 1; }); });
     sum.innerHTML = cards.length ? '<p><strong>' + cards.length + ' lift' + (cards.length === 1 ? '' : 's') + '</strong> you can enter, ' + total + ' ways across ' + Object.keys(fedCount).length + ' federation' + (Object.keys(fedCount).length === 1 ? '' : 's') + '.' +
+      ' ' + (cards.length > 1 ? 'Choose one to see its rank targets, best results and next events.' : '') +
       (age < 16 ? ' Young lifters: only IUKL publishes youth rank tables; every federation has junior categories, usually with lighter bells, so check the event’s rules.' : '') + '</p>' :
       '<p class="muted">Nothing matches. Try a heavier bell, more set lengths or more federations.</p>';
-    out.innerHTML = cards.join('');
+    out.innerHTML = cards.map(function (c) {
+      return '<details class="card lf-lift" data-key="' + esc(c.key) + '"' + (OPEN[c.key] || cards.length === 1 ? ' open' : '') + '>' + c.html;
+    }).join('');
   }
 
   function setup() {
@@ -156,10 +176,14 @@
     }
     function bells() {
       var ks = S.g === 'M' ? [12, 16, 20, 24, 28, 32, 40] : [8, 12, 16, 20, 24, 28];
-      if (ks.indexOf(S.kb) < 0) S.kb = S.g === 'M' ? 24 : 16;
+      if (ks.indexOf(S.kb) < 0) S.kb = 0;
       var el = document.getElementById('lf-kb');
-      el.innerHTML = ks.map(function (k) { return '<button type="button" data-kb="' + k + '" aria-pressed="' + (k === S.kb) + '">' + K.kb(k, 'kb-sm') + '</button>'; }).join('');
+      el.innerHTML = '<button type="button" class="lf-any" data-kb="0" aria-pressed="' + !S.kb + '">Any weight</button>' + ks.map(function (k) { return '<button type="button" data-kb="' + k + '" aria-pressed="' + (k === S.kb) + '">' + K.kb(k, 'kb-sm') + '</button>'; }).join('');
     }
+    document.getElementById('lf-out').addEventListener('click', function (e) {
+      var s = e.target.closest('summary'); if (!s) return;
+      var d = s.parentNode; if (d.open) delete OPEN[d.getAttribute('data-key')]; else OPEN[d.getAttribute('data-key')] = 1;
+    });
     document.getElementById('lf-kb').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });

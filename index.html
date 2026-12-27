@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kettlebell Sport Records · Results, ranks and records from every federation</title>
-<meta name="claude:search" content="A kettlebell sport records website: a dark scoreboard-style home page with a featured lift video, browse-by-lift tiles, recently added results and a hall of fame. Visitors search and filter records, open athlete profiles and submit results through a step-by-step form. Kettlebells are drawn as competition bells in weight colours.">
+<meta name="claude:search" content="A kettlebell sport records website: a short home page with a search box, links to Results, Ranks, Calendar, Lift finder and Submit, plain buttons for results by lift and by country, the three newest results and a featured lift video. Visitors search and filter records, open athlete profiles and submit results through a step-by-step form.">
 <meta name="description" content="The home of kettlebell sport results: search results by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
 <meta property="og:title" content="Kettlebell Sport Records · Results, ranks and records from every federation">
 <meta property="og:description" content="The home of kettlebell sport results: search results by lift, kettlebell, bodyweight, age and country, watch featured lifts, and submit your own result.">
@@ -13,60 +13,71 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612271140">
+<link rel="stylesheet" href="assets/css/style.css?v=202612271831">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header id="site-header" class="site-header"></header>
 <main id="main">
-<section class="hero"><div class="wrap">
-  <span class="eyebrow">Results · Ranks · Records</span>
+<section class="hero hero-home"><div class="wrap">
   <h1>Every kettlebell sport result. <em>One place.</em></h1>
-  <p class="lede">Competition and test-set results from every federation and every country, from 10-minute sets to marathons. Find your category, see where you stand, and add your own.</p>
   <form class="hero-search" action="records.html" role="search">
-    <label class="sr-only" for="hq">Search lifters, clubs and competitions</label>
-    <input type="search" id="hq" name="q" placeholder="Search a lifter, club or competition">
+    <label class="sr-only" for="hq">Search results by name, club or event</label>
+    <input type="search" id="hq" name="q" placeholder="Name, club, event…">
     <button class="btn btn-gold" type="submit">Search</button>
   </form>
-  <div class="stats" id="stats"></div>
+  <p class="hero-count" id="stats">Results from every federation, 10-minute sets to marathons.</p>
 </div>
-<div class="hero-bells" aria-hidden="true" id="hero-bells"></div>
+<div class="hero-bell" aria-hidden="true" id="hero-bell"></div>
 </section>
 
-<section class="section"><div class="wrap">
-  <div class="section-head"><div><h2>Featured lift</h2><p>Every lifter with a video gets an equal turn in the spotlight.</p></div>
-  <a class="btn btn-ghost btn-small" href="records.html?v=1&sort=new">Browse every video</a></div>
-  <div class="card featured" id="featured"><div class="loading" style="grid-column:1/-1">Loading…</div></div>
+<section class="section home-go"><div class="wrap">
+  <h2 class="sr-only">Where to next</h2>
+  <nav class="paths" aria-label="Main sections">
+    <a class="card path path-main" href="records.html"><strong>Results</strong><span>Find a lifter, or see who leads your category</span></a>
+    <a class="card path" href="rankings.html"><strong>Ranks</strong><span>See what rank your reps are worth</span></a>
+    <a class="card path" href="calendar.html"><strong>Calendar</strong><span id="next-event">Find your next competition</span></a>
+    <a class="card path" href="lifts.html"><strong>Lift finder</strong><span>Which lifts can you enter?</span></a>
+    <a class="card path" href="submit.html"><strong>Submit</strong><span>Add your own result</span></a>
+  </nav>
 </div></section>
 
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="section-head"><div><h2>Browse by lift</h2><p>Jump straight to the results for your discipline.</p></div></div>
-  <div class="tiles" id="tiles"></div>
-  <div class="chips" id="countries" style="margin-top:1rem" aria-label="Results by country"></div>
+<section class="section home-browse"><div class="wrap browse">
+  <div>
+    <h2>Results by lift</h2>
+    <div class="picks">
+      <a href="records.html?d=Long%20Cycle">Long Cycle</a>
+      <a href="records.html?d=Jerk">Jerk</a>
+      <a href="records.html?d=Snatch">Snatch</a>
+      <a href="records.html?d=Biathlon">Biathlon</a>
+      <a href="records.html?d=Half%20Snatch">Half Snatch</a>
+      <a href="records.html?d=Pentathlon">Pentathlon</a>
+      <a href="records.html?d=Push%20Press">Push Press</a>
+    </div>
+  </div>
+  <div>
+    <h2>Results by country</h2>
+    <div class="picks" id="countries">
+      <a href="records.html?nat=UK%20-%20England">England</a>
+      <a href="records.html?nat=United%20States">United States</a>
+    </div>
+  </div>
 </div></section>
 
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="section-head"><div><h2>Just added</h2><p>The latest results sent in by lifters and coaches.</p></div>
-  <a class="btn btn-ghost btn-small" href="records.html?sort=new">See all</a></div>
+<section class="section home-new"><div class="wrap">
+  <div class="section-head"><h2>Just added</h2><a class="btn btn-ghost btn-small" href="records.html?sort=new">See all new results</a></div>
   <div class="recent" id="recent"></div>
 </div></section>
 
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="section-head"><div><h2>Hall of Fame</h2><p>Lifters who have achieved a rank or set a world record. Achieved one? Send us your certificate.</p></div>
-  <a class="btn btn-ghost btn-small" href="athletes.html">See the Hall of Fame</a></div>
-  <div class="hof" id="hall"></div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <div><h2>Lifted something you’re proud of?</h2>
-  <p>Add it to the results in a couple of minutes: competition or test set, any federation, any weight. Add a video and you could be the featured lift.</p></div>
-  <a class="btn btn-dark" href="submit.html">Submit a result</a>
+<section class="section home-feat"><div class="wrap">
+  <div class="section-head"><h2>Featured lift</h2><a class="btn btn-ghost btn-small" href="records.html?v=1&sort=new">Browse every video</a></div>
+  <div class="card featured" id="featured"><div class="loading" style="grid-column:1/-1">Loading…</div></div>
 </div></section>
 </main>
 <footer id="site-footer" class="site-footer"></footer>
-<script src="assets/js/config.js?v=202612271140"></script>
-<script src="assets/js/common.js?v=202612271140"></script>
-<script src="assets/js/home.js?v=202612271140"></script>
-<script>document.getElementById('hero-bells').innerHTML=[8,12,16,24,32].map(function(k){return KBR.kb(k)}).join('')</script>
+<script src="assets/js/config.js?v=202612271831"></script>
+<script src="assets/js/common.js?v=202612271831"></script>
+<script src="assets/js/events.js?v=202612271831"></script>
+<script src="assets/js/home.js?v=202612271831"></script>
 </body>
 </html>
