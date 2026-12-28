@@ -12,7 +12,7 @@
   function readState() {
     var p = new URLSearchParams(location.search);
     S = {}; KEYS.forEach(function (k) { var v = p.get(k); if (v != null && v !== '') S[k] = v; });
-    // The leaderboard ranks by IKMF points. Only the home page's "latest" links ask for newest first.
+    // The leaderboard ranks by IKMF points. Only the home page's "every video" link asks for newest first.
     S.sort = S.sort === 'new' ? 'new' : 'score';
   }
   function writeState() {
@@ -79,11 +79,15 @@
 
   function renderFilters() {
     var html = '';
-    // lift variant within a discipline
+    var gc = facet('g', function (r) { return r.g; });
+    html += chipGroup('g', [['', 'All', null], ['F', 'Women', gc.F || 0], ['M', 'Men', gc.M || 0]], 'Gender');
+    var dc0 = facet('d', function (r) { return K.family(r); });
+    html += chipGroup('d', [['', 'All', null]].concat(K.FAMILIES.filter(function (f) { return dc0[f]; }).map(function (f) { return [f, f, dc0[f]]; })), 'Lift');
+    // the versions of the chosen lift (one arm, double...)
     if (S.d) {
       var lc = facet('lift', function (r) { return r.lift; });
       var codes = Object.keys(K.LIFT).filter(function (c) { return K.LIFT[c][1] === S.d && lc[c]; });
-      if (codes.length > 1) html += chipGroup('lift', [['', 'All', null]].concat(codes.map(function (c) { return [c, K.LIFT[c][0], lc[c]]; })), 'Lift');
+      if (codes.length > 1) html += chipGroup('lift', [['', 'All', null]].concat(codes.map(function (c) { return [c, K.LIFT[c][0], lc[c]]; })), 'Type of ' + S.d.toLowerCase());
     }
     var bc0 = facet('bells', function (r) { return (K.LIFT[r.lift] || [])[2]; });
     if (bc0[1] && bc0[2]) html += chipGroup('bells', [['', 'Both', null], ['1', 'One bell', bc0[1]], ['2', 'Two bells', bc0[2]]], 'Bells');
@@ -119,17 +123,6 @@
       (D.results.some(function (r) { return r.flags; }) ? '<label class="check"><input type="checkbox" data-tog="flag"' + (S.flag ? ' checked' : '') + '> Include results awaiting checks</label>' : '') + '</div>' +
       '<button type="button" class="btn btn-ghost btn-small" data-reset>Clear all filters</button>';
     root.querySelector('#filters-body').innerHTML = html;
-  }
-
-  function renderDiscBar() {
-    var dc = facet('d', function (r) { return K.family(r); });
-    var opts = [['', 'All lifts']].concat(K.FAMILIES.filter(function (f) { return dc[f]; }).map(function (f) { return [f, f]; }));
-    root.querySelector('#disc-bar').innerHTML = opts.map(function (o) {
-      return '<button type="button" class="chip chip-lg" data-set="d" data-val="' + o[0] + '" aria-pressed="' + (String(S.d || '') === o[0]) + '">' + o[1] + (o[0] ? ' <span class="count">' + dc[o[0]] + '</span>' : '') + '</button>';
-    }).join('');
-    // on a phone the bar scrolls sideways: keep the chosen lift in view
-    var bar = root.querySelector('#disc-bar'), on = bar.querySelector('[aria-pressed="true"]');
-    if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
   }
 
   /* ---------- results ---------- */
@@ -195,38 +188,44 @@
   }
 
   function renderActive() {
-    var labels = { d: 0, lift: function (v) { return K.LIFT[v] ? K.LIFT[v][0] : v; }, dur: function (v) { return v + ' minutes'; }, g: function (v) { return K.gLabel(v, true); },
+    var labels = { g: function (v) { return K.gLabel(v, true); }, d: 1, lift: function (v) { return K.LIFT[v] ? K.LIFT[v][0] : v; }, dur: function (v) { return v + ' minutes'; },
       bells: function (v) { return v === '1' ? 'One bell' : 'Two bells'; }, rec: function () { return 'Category bests only'; },
       kb: function (v) { return v + 'kg'; }, bw: function (v) { return (v[0] === '<' ? 'Under ' : v[0] === '>' ? 'Over ' : '') + v.slice(1) + 'kg'; },
       ag: function (v) { return v === 'Vet' ? 'Veteran' : v; }, agl: 1, nat: function (v) { return v === 'UK' ? 'United Kingdom' : K.nation(v); },
-      set: function (v) { return v === 'test' ? 'Test sets' : 'Competition'; }, fed: 1, v: function () { return 'With video'; }, rat: function () { return 'Ratified'; }, q: function (v) { return '“' + v + '”'; } };
-    var html = '', n = 0;
+      set: function (v) { return v === 'test' ? 'Test sets' : 'Competition'; }, fed: 1, v: function () { return 'With video'; }, rat: function () { return 'Ratified'; }, ut: function () { return 'Test sets without video too'; }, flag: function () { return 'Results awaiting checks too'; }, q: function (v) { return '“' + v + '”'; } };
+    var html = '';
     Object.keys(labels).forEach(function (k) {
-      if (!labels[k] || !S[k] || locked.indexOf(k) > -1 || k === 'g') return;   // Women / Men shows in its own switch
+      if (!labels[k] || !S[k] || locked.indexOf(k) > -1) return;
       var f = labels[k], t = typeof f === 'function' ? f(S[k]) : S[k];
-      n++; html += '<button type="button" class="chip" data-clear="' + k + '">' + esc(t) + ' ✕</button>';
+      html += '<button type="button" class="chip" data-clear="' + k + '">' + esc(t) + ' ✕</button>';
     });
     root.querySelector('#active').innerHTML = html;
-    var sf = root.querySelector('.show-filters'); if (sf) sf.textContent = 'Filters' + (n ? ' (' + n + ')' : '');
   }
 
-  // Women / Men sits beside the search box, not in the filter panel: the top of an all-lifter ranking is mostly men
-  function renderGender() {
-    var el = root.querySelector('#gseg'); if (!el) return;
-    if (locked.indexOf('g') > -1) { el.hidden = true; return; }
-    var gc = facet('g', function (r) { return r.g; });
-    el.innerHTML = [['', 'Everyone', null], ['F', 'Women', gc.F || 0], ['M', 'Men', gc.M || 0]].map(function (o) {
-      return '<button type="button" data-set="g" data-val="' + o[0] + '" aria-pressed="' + (String(S.g || '') === o[0]) + '">' + o[1] + (o[2] != null ? ' <span class="count">' + o[2].toLocaleString('en-GB') + '</span>' : '') + '</button>';
-    }).join('');
+  /* Two ways in: "Browse all" is the whole list, "Filter" opens the filter panel. Any filter in force means Filter. */
+  var panel = false;
+  var NOT_FILTERS = { sort: 1, each: 1, q: 1 };
+  function filterCount() { return KEYS.filter(function (k) { return S[k] && !NOT_FILTERS[k] && locked.indexOf(k) < 0; }).length; }
+  function renderModes() {
+    var n = filterCount(), on = panel || n > 0;
+    var b = root.querySelector('#mode-browse'), f = root.querySelector('#mode-filter');
+    b.setAttribute('aria-pressed', String(!on && !S.q)); f.setAttribute('aria-pressed', String(on));
+    f.textContent = 'Filter' + (n ? ' (' + n + ')' : '');
+    root.querySelector('#finder-grid').classList.toggle('filtering', on);
   }
+  function openSheet(open) {   // on a phone the filters cover the screen
+    root.querySelector('.filters').classList.toggle('open', open);
+    document.body.style.overflow = open && window.matchMedia('(max-width: 960px)').matches ? 'hidden' : '';
+  }
+  function clearAll(sort) { var keep = { sort: sort }; locked.forEach(function (k) { keep[k] = S[k]; }); S = keep; }
   function renderToolbar() {
-    renderGender();
+    renderModes();
     var q = root.querySelector('#q'); if (document.activeElement !== q) q.value = S.q || '';
   }
 
   function render(keepShown) {
     if (!keepShown) shown = 50;
-    renderDiscBar(); renderFilters(); renderActive(); renderToolbar(); renderResults();
+    renderFilters(); renderActive(); renderToolbar(); renderResults();
     writeState();
     if (window.parent !== window) try { window.parent.postMessage({ kbrHeight: document.documentElement.scrollHeight }, '*'); } catch (e) {}
   }
@@ -245,10 +244,11 @@
     }
     var c = e.target.closest('[data-clear]');
     if (c) { S[c.getAttribute('data-clear')] = ''; render(); return; }
-    if (e.target.closest('[data-reset]')) { var keep = { sort: S.sort }; locked.forEach(function (k) { keep[k] = S[k]; }); S = keep; render(); return; }
+    if (e.target.closest('[data-reset]')) { clearAll(S.sort); render(); return; }
     if (e.target.closest('[data-more]')) { shown += 100; render(true); return; }
-    if (e.target.closest('.show-filters')) { root.querySelector('.filters').classList.add('open'); document.body.style.overflow = 'hidden'; return; }
-    if (e.target.closest('[data-close-filters]')) { root.querySelector('.filters').classList.remove('open'); document.body.style.overflow = ''; return; }
+    if (e.target.closest('#mode-browse')) { panel = false; openSheet(false); clearAll('score'); render(); return; }
+    if (e.target.closest('#mode-filter')) { panel = true; openSheet(true); renderModes(); return; }
+    if (e.target.closest('[data-close-filters]')) { panel = false; openSheet(false); renderModes(); root.querySelector('#mode-filter').focus({ preventScroll: true }); window.scrollTo(0, 0); return; }
   });
   root.addEventListener('change', function (e) {
     var s = e.target.getAttribute('data-sel');
@@ -260,6 +260,7 @@
   root.querySelector('#q').addEventListener('input', function (e) { clearTimeout(qt); qt = setTimeout(function () { S.q = e.target.value.trim(); render(); }, 180); });
 
   readState();
+  panel = filterCount() > 0;
   root.querySelector('#results').innerHTML = K.loadingHTML();
   K.load().then(function (data) {
     D = data;

@@ -1,4 +1,4 @@
-/* Home page: result count, next event, countries, the three newest results, featured lift. */
+/* Home page: result count, next event, the three newest results, featured lift. */
 (function () {
   'use strict';
   var K = window.KBR, esc = K.esc;
@@ -12,7 +12,6 @@
     stats(D);
     featured(trusted);
     recent(trusted);
-    countries(trusted);
   }).catch(function () {
     var f = document.getElementById('featured'); if (f) f.innerHTML = '<p class="muted">The results couldn’t load. Please refresh the page.</p>';
   });
@@ -84,20 +83,5 @@
         '<div><strong>' + esc(x.name) + '</strong><small>' + esc(K.liftLabel(x) + ' · ' + [K.nation(x.nat), x.year].filter(Boolean).join(', ')) + '</small></div>' +
         '<b class="num">' + K.fmt(x.score) + '</b></button>';
     }).join('');
-  }
-
-  // the six countries with most results, then a button that opens the rest (A to Z)
-  function countries(list) {
-    var c = {}, box = document.getElementById('countries');
-    list.forEach(function (r) { if (r.nat) c[r.nat] = (c[r.nat] || 0) + 1; });
-    var all = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }), rest = all.slice(6);
-    rest.sort(function (a, b) { return K.nation(a).localeCompare(K.nation(b)); });
-    var link = function (n) { return '<a href="records.html?nat=' + encodeURIComponent(n) + '">' + esc(K.nation(n)) + '</a>'; };
-    box.innerHTML = all.slice(0, 6).map(link).join('') + (rest.length ? '<button type="button">More countries</button>' : '');
-    var b = box.querySelector('button');
-    if (b) b.addEventListener('click', function () {
-      b.insertAdjacentHTML('afterend', rest.map(link).join(''));
-      var first = b.nextElementSibling; b.remove(); first.focus({ preventScroll: true });
-    });
   }
 })();
