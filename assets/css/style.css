@@ -181,8 +181,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 /* ---------- record finder ---------- */
 .finder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 @media (min-width: 961px) { .finder.filtering { grid-template-columns: 300px minmax(0, 1fr); } .finder:not(.filtering) .filters { display: none; } }
-.modes button { font-size: 1.15rem; padding: .8rem 1.3rem; min-height: 46px; }
-@media (max-width: 560px) { .toolbar .modes { flex: 1 1 100%; } .modes button { flex: 1; } }
+#filter-btn { min-height: 46px; padding-inline: 1.5rem; }
+@media (max-width: 560px) { #finder .toolbar .search { flex-basis: 140px; } #filter-btn { padding-inline: 1.1rem; } }
 .filters { padding: 1.1rem; display: grid; gap: 1.1rem; position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow: auto; }
 @media (max-width: 960px) {
   .filters { position: fixed; inset: 0; z-index: 40; max-height: none; border-radius: 0; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; padding-bottom: 6rem; }

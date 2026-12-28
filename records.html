@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612281523">
+<link rel="stylesheet" href="assets/css/style.css?v=202612281530">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,19 +21,16 @@
 <div class="page-head"><div class="wrap">
   <span class="eyebrow">Results</span>
   <h1>Find a result</h1>
-  <p>Browse the full list, filter it down to your category, or search for a lifter, club or event.</p>
+  <p>Filter the list down to your category, or search for a lifter, club or event.</p>
 </div></div>
 <section class="section"><div class="wrap" id="finder">
   <div class="toolbar">
-    <div class="seg modes" role="group" aria-label="Browse or filter">
-      <button type="button" id="mode-browse" aria-pressed="true">Browse all</button>
-      <button type="button" id="mode-filter" aria-pressed="false">Filter</button>
-    </div>
+    <button type="button" class="btn btn-dark" id="filter-btn" aria-expanded="false" aria-controls="filters">Filter</button>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <label class="sr-only" for="q">Search names, clubs, competitions</label><input type="search" id="q" placeholder="Name, club, event…" autocomplete="off"></div>
   </div>
   <div class="finder" id="finder-grid">
-    <aside class="card filters" aria-label="Filters">
+    <aside class="card filters" id="filters" aria-label="Filters">
       <div id="filters-body"></div>
       <div class="filters-close"><button type="button" class="btn btn-dark" data-close-filters>Show results</button></div>
     </aside>
@@ -57,8 +54,8 @@
   </div>
 </dialog>
 <footer id="site-footer" class="site-footer"></footer>
-<script src="assets/js/config.js?v=202612281523"></script>
-<script src="assets/js/common.js?v=202612281523"></script>
-<script src="assets/js/finder.js?v=202612281523"></script>
+<script src="assets/js/config.js?v=202612281530"></script>
+<script src="assets/js/common.js?v=202612281530"></script>
+<script src="assets/js/finder.js?v=202612281530"></script>
 </body>
 </html>

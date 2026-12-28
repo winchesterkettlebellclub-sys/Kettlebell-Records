@@ -206,19 +206,19 @@
       html += '<button type="button" class="chip" data-clear="' + k + '">' + esc(t) + ' ✕</button>';
     });
     if (S.sort === 'new') html += '<button type="button" class="chip" data-set="sort" data-val="score">Newest first ✕</button>';
+    if ((html.match(/<button/g) || []).length > 1) html += '<button type="button" class="linkish small" data-reset>Clear all</button>';
     root.querySelector('#active').innerHTML = html;
   }
 
-  /* Two ways in: "Browse all" is the whole list, "Filter" opens the filter panel. Any filter in force means Filter. */
+  /* The Filter button opens and closes the filter panel: beside the list on a computer, over the screen on a phone. */
   var panel = false;
   var NOT_FILTERS = { sort: 1, q: 1 };
   function filterCount() { return KEYS.filter(function (k) { return S[k] && !NOT_FILTERS[k] && locked.indexOf(k) < 0; }).length; }
-  function renderModes() {
-    var n = filterCount(), on = panel || n > 0;
-    var b = root.querySelector('#mode-browse'), f = root.querySelector('#mode-filter');
-    b.setAttribute('aria-pressed', String(!on && !S.q)); f.setAttribute('aria-pressed', String(on));
+  function renderFilterButton() {
+    var n = filterCount(), f = root.querySelector('#filter-btn');
     f.textContent = 'Filter' + (n ? ' (' + n + ')' : '');
-    root.querySelector('#finder-grid').classList.toggle('filtering', on);
+    f.setAttribute('aria-expanded', String(panel));
+    root.querySelector('#finder-grid').classList.toggle('filtering', panel);
   }
   function openSheet(open) {   // on a phone the filters cover the screen
     root.querySelector('.filters').classList.toggle('open', open);
@@ -226,7 +226,7 @@
   }
   function clearAll(sort) { var keep = { sort: sort }; locked.forEach(function (k) { keep[k] = S[k]; }); S = keep; }
   function renderToolbar() {
-    renderModes();
+    renderFilterButton();
     var q = root.querySelector('#q'); if (document.activeElement !== q) q.value = S.q || '';
   }
 
@@ -251,11 +251,10 @@
     if (e.target.closest('[data-ikmf]')) { document.getElementById('ikmf-why').showModal(); return; }
     var c = e.target.closest('[data-clear]');
     if (c) { S[c.getAttribute('data-clear')] = ''; render(); return; }
-    if (e.target.closest('[data-reset]')) { clearAll(S.sort); render(); return; }
+    if (e.target.closest('[data-reset]')) { clearAll('score'); render(); return; }
     if (e.target.closest('[data-more]')) { shown += 100; render(true); return; }
-    if (e.target.closest('#mode-browse')) { panel = false; openSheet(false); clearAll('score'); render(); return; }
-    if (e.target.closest('#mode-filter')) { panel = true; openSheet(true); renderModes(); return; }
-    if (e.target.closest('[data-close-filters]')) { panel = false; openSheet(false); renderModes(); root.querySelector('#mode-filter').focus({ preventScroll: true }); window.scrollTo(0, 0); return; }
+    if (e.target.closest('#filter-btn')) { panel = !panel; openSheet(panel); renderFilterButton(); return; }
+    if (e.target.closest('[data-close-filters]')) { panel = false; openSheet(false); renderFilterButton(); root.querySelector('#filter-btn').focus({ preventScroll: true }); window.scrollTo(0, 0); return; }
   });
   root.addEventListener('change', function (e) {
     var s = e.target.getAttribute('data-sel');
@@ -269,7 +268,8 @@
   root.querySelector('#q').addEventListener('input', function (e) { clearTimeout(qt); qt = setTimeout(function () { S.q = e.target.value.trim(); render(); }, 180); });
 
   readState();
-  panel = filterCount() > 0;
+  // a link that carries filters opens with the panel showing, where there's room for it beside the list
+  panel = filterCount() > 0 && !window.matchMedia('(max-width: 960px)').matches;
   root.querySelector('#results').innerHTML = K.loadingHTML();
   K.load().then(function (data) {
     D = data;
