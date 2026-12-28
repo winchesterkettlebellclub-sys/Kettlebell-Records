@@ -351,7 +351,6 @@ body.embed .section { padding-block: .5rem; }
 .toolbar label.field { grid-auto-flow: column; align-items: center; gap: .5rem; }
 .toolbar label.field span { white-space: nowrap; }
 .toolbar select { width: auto; }
-.updated { font-size: .85rem; color: #aeb3b8; margin-top: .6rem !important; }
 #filters-body { display: grid; gap: 1.15rem; }
 .page-head .eyebrow { color: var(--gold); }
 .rrow.nopos { grid-template-columns: 2.4rem 1fr auto; }
@@ -632,3 +631,12 @@ h3 > .fedtag, .rk-lhead .fedtag { font-size: 1rem; }
 @media (max-width: 480px) { .lf-kbfield .kb-pick .lf-any { flex: 1 0 100%; margin-bottom: .4rem; } }
 .lf-with { display: inline-flex; align-items: center; gap: .25rem; min-width: 1.6rem; }
 #lf-feds [aria-pressed="true"]:not([data-v=""])::before, #lf-durs [aria-pressed="true"]:not([data-v=""])::before { content: "✓" / ""; }
+
+/* (i) under a result's IKMF points */
+.rrow-i { position: relative; }
+.rrow-i .rrow .score { align-self: end; padding-bottom: 1.75rem; }
+.rrow-i .rk-i { position: absolute; right: .9rem; bottom: .65rem; margin: 0; width: 1.35rem; height: 1.35rem; font-size: .85rem; border-width: 1.5px; border-color: var(--muted); color: var(--muted); }
+.rrow-i .rk-i::after { content: ""; position: absolute; inset: -.55rem; }
+.rrow-i .rk-i:hover { color: #17191c; border-color: var(--gold); }
+@media (max-width: 560px) { .rrow-i .rk-i { right: .65rem; bottom: .55rem; } }
+#ikmf-why { max-width: min(520px, 94vw); }

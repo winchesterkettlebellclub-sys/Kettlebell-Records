@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612281506">
+<link rel="stylesheet" href="assets/css/style.css?v=202612281523">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +22,6 @@
   <span class="eyebrow">Results</span>
   <h1>Find a result</h1>
   <p>Browse the full list, filter it down to your category, or search for a lifter, club or event.</p>
-  <p class="updated" id="updated"></p>
 </div></div>
 <section class="section"><div class="wrap" id="finder">
   <div class="toolbar">
@@ -46,9 +45,20 @@
   </div>
 </div></section>
 </main>
+<dialog id="ikmf-why" class="rk-dialog" aria-labelledby="ikmf-t">
+  <div class="rk-dialog-in prose">
+    <button type="button" class="rk-dclose" aria-label="Close">×</button>
+    <h2 id="ikmf-t">Why IKMF points?</h2>
+    <p>Reps alone can’t compare results lifted with different kettlebells: 100 reps with 32kg is a bigger lift than 100 with 16kg. IKMF points allow for that, so the list can be put in one order.</p>
+    <p class="rk-formula">reps × IKMF’s number for the kettlebell</p>
+    <p>For example, a 24kg rep is worth 4.2 points and a 32kg rep 6.62. Lifts with two kettlebells count both.</p>
+    <p>Only IKMF uses these points in its competitions. Here they’re just a way to sort the list: they don’t change anyone’s official result. Longer sets score more because they have more reps, so filter by lift and time to compare like with like.</p>
+    <p><a href="about.html#scores">How scores are worked out</a></p>
+  </div>
+</dialog>
 <footer id="site-footer" class="site-footer"></footer>
-<script src="assets/js/config.js?v=202612281506"></script>
-<script src="assets/js/common.js?v=202612281506"></script>
-<script src="assets/js/finder.js?v=202612281506"></script>
+<script src="assets/js/config.js?v=202612281523"></script>
+<script src="assets/js/common.js?v=202612281523"></script>
+<script src="assets/js/finder.js?v=202612281523"></script>
 </body>
 </html>

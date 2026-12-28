@@ -189,14 +189,17 @@
     if (r.flags) tags.push('<span class="tag tag-warn">Check</span>');
     var sub = opts.sub || [KBR.nation(r.nat), KBR.where(r)].filter(Boolean).join(' · ');
     var cat = opts.cat !== false ? [KBR.liftLabel(r), KBR.gLabel(r.g, true), KBR.bwClass(r), r.agl !== 'Open' ? r.agl : ''].filter(Boolean).join(' · ') : '';
-    return '<button type="button" class="rrow' + (pos === null ? ' nopos' : '') + '" data-id="' + r.id + '">' +
+    var ikmf = opts.showIkmf && (r.unit === 'reps' || KBR.rankValue(r) !== r.score);
+    var row = '<button type="button" class="rrow' + (pos === null ? ' nopos' : '') + '" data-id="' + r.id + '">' +
       (pos === null ? '' : '<span class="pos num' + (pos === 1 ? ' p1' : '') + '">' + (pos || '') + '</span>') +
       KBR.kb(r.kb) +
       '<span class="who"><strong>' + esc(opts.title || r.name) + '</strong><small>' + esc(opts.catFirst ? cat : sub) + '</small>' +
       (opts.catFirst || !cat ? '' : '<small>' + esc(cat) + '</small>') +
       (tags.length ? '<span class="tags">' + tags.join('') + '</span>' : '') + '</span>' +
       '<span class="score"><b>' + KBR.fmt(r.score) + '</b><span>' + KBR.unit(r) + '</span>' +
-      (opts.showIkmf && (r.unit === 'reps' || KBR.rankValue(r) !== r.score) ? '<em>' + KBR.fmt(KBR.rankValue(r)) + ' IKMF pts</em>' : '') + '</span></button>';
+      (ikmf ? '<em>' + KBR.fmt(KBR.rankValue(r)) + ' IKMF pts</em>' : '') + '</span></button>';
+    // the (i) sits on the card but beside the row's own button: a button can't hold another button
+    return ikmf ? '<div class="rrow-i">' + row + '<button type="button" class="rk-i" data-ikmf aria-label="Why IKMF points?">i</button></div>' : row;
   };
 
   /* ---------------- hall of fame card ---------------- */
