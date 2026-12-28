@@ -58,15 +58,15 @@
     var c = {}, seen = {};
     D.results.forEach(function (r) {
       if (!test(r, key)) return; var v = valueOf(r); if (v === '' || v == null) return;
-      // PBs only: a lifter counts once per lift and time, so the numbers match the list
+      // PBs only: a lifter counts once per lift, time and kettlebell, so the numbers match the list
       if (pbsOnly()) { var k = v + '|' + pbKey(r); if (seen[k]) return; seen[k] = 1; }
       c[v] = (c[v] || 0) + 1;
     });
     return c;
   }
-  // "PBs only" (the default) keeps each lifter's best result per lift and time. Category bests have their own rule.
+  // "PBs only" (the default) keeps each lifter's best result per lift, time and kettlebell weight. Category bests have their own rule.
   function pbsOnly() { return S.each !== 'all' && !S.rec; }
-  function pbKey(r) { return r.name.toLowerCase() + '|' + r.lift + '|' + (r.dur || ''); }
+  function pbKey(r) { return r.name.toLowerCase() + '|' + r.lift + '|' + (r.dur || '') + '|' + (r.kb || ''); }
   function better(a, b) { return K.rankValue(b) - K.rankValue(a) || b.score - a.score; }
 
   /* ---------- controls ---------- */
