@@ -28,21 +28,31 @@
 
   /* ---------------- kettlebell badge ---------------- */
   var KB_PATH = 'M229 0L283 9L315 17L334 26L347 34L356 43L363 51L369 60L374 68L377 77L379 86L381 94L382 103L383 111L383 120L384 128L384 137L384 146L385 154L385 163L386 171L387 180L388 188L388 197L388 205L389 214L389 222L389 231L390 240L390 248L390 257L391 265L392 274L392 282L392 291L393 300L394 308L394 317L394 325L395 334L396 342L397 351L398 359L398 368L399 376L399 385L399 394L398 402L397 411L396 419L394 428L392 436L390 445L386 454L383 462L379 471L375 479L370 488L365 496L359 505L352 513L351 520L48 516L43 507L37 498L31 490L26 481L22 473L18 464L14 456L11 447L9 438L6 430L4 421L3 413L2 404L1 396L1 387L1 379L1 370L2 362L3 353L4 344L5 336L6 327L6 319L6 310L7 302L7 293L8 284L8 276L9 267L10 259L10 250L10 242L11 233L11 225L11 216L12 208L12 199L12 190L13 182L14 173L14 165L15 156L16 148L16 139L16 130L17 122L17 113L18 105L19 96L20 88L22 79L26 71L30 62L35 54L42 45L51 36L62 28L79 19L108 11L156 2L171 0ZM215 67L260 73L286 80L297 86L304 93L308 99L311 106L312 112L313 118L312 125L312 131L311 138L311 144L310 150L308 157L306 163L302 170L298 176L290 182L279 189L129 192L116 187L107 180L101 174L96 168L93 161L91 155L90 148L89 142L88 136L88 129L88 123L87 116L88 110L90 103L94 97L98 91L106 84L121 78L152 71L185 67Z';
-  var KB_COL = { 4: '#f7a8c8', 6: '#f7a8c8', 8: '#ec5f9e', 10: '#7fb2e5', 12: '#2b6fd6', 14: '#2aa39a', 16: '#f2b705', 18: '#9b7fd9',
-    20: '#6b3fb3', 22: '#8bbf3a', 24: '#1f8a4c', 26: '#f2a65a', 28: '#ec7a1c', 30: '#e2553f', 32: '#d7262e' };
+  // Competition colours, every 4kg. The 2kg steps between (14, 18, 22...) take the colour of the next 4kg bell up,
+  // with black stripes where the handle meets the body, as on a Wolverson 22kg.
+  var KB_COL = { 4: '#f7a8c8', 8: '#ec5f9e', 12: '#2b6fd6', 16: '#f2b705', 20: '#6b3fb3', 24: '#1f8a4c', 28: '#ec7a1c', 32: '#d7262e',
+    36: '#80868d', 40: '#ffffff', 44: '#c6cbd1', 48: '#b8901c' };
+  var KB_SHINE = { 44: ['#eef0f3', '#a4abb3'], 48: ['#ecd06c', '#a87f14'] };   // silver and gold
   // Federation label with its emblem
   var FED_FULL = { IUKL: 'International Union of Kettlebell Lifting', WKSF: 'World Kettlebell Sport Federation', IKMF: 'International Kettlebell Marathon Federation', IKO: 'International Kettlebell Organisation' };
   KBR.fed = function (f) { return '<span class="fedtag" data-fed="' + f + '" title="' + (FED_FULL[f] || f) + '"><b>' + f + '</b></span>'; };
-  KBR.kbColor = function (kg) { return KB_COL[kg] || (kg > 32 ? '#5a5f66' : '#9aa1a8'); };
-  var LIGHT = { 4: 1, 6: 1, 10: 1, 16: 1, 22: 1, 26: 1 };
+  var kbStep = function (kg) { return kg % 4 === 2; };
+  var kbBase = function (kg) { return kbStep(kg) ? +kg + 2 : +kg; };
+  KBR.kbColor = function (kg) { return KB_COL[kbBase(kg)] || '#9aa1a8'; };
+  var LIGHT = { 4: 1, 16: 1, 40: 1, 44: 1, 48: 1 };   // dark number on these colours
   var uid = 0;
   KBR.kb = function (kg, cls, title) {
-    var id = 'kbc' + (++uid);
-    var col = kg ? KBR.kbColor(kg) : '#9aa1a8';
-    return '<span class="kb ' + (cls || '') + (LIGHT[kg] ? ' light' : '') + '" role="img" aria-label="' + (title || (kg ? kg + 'kg kettlebell' : 'kettlebell')) + '">' +
-      '<svg viewBox="0 0 400 521" aria-hidden="true"><defs><clipPath id="' + id + '"><rect y="166" width="400" height="360"/></clipPath></defs>' +
-      '<path fill="#4b4f55" fill-rule="evenodd" d="' + KB_PATH + '"/>' +
-      '<path fill="' + col + '" fill-rule="evenodd" clip-path="url(#' + id + ')" d="' + KB_PATH + '"/></svg>' +
+    var id = 'kbc' + (++uid), base = kbBase(kg), step = kg && kbStep(kg), shine = KB_SHINE[base];
+    var col = shine ? 'url(#' + id + 'g)' : kg ? KBR.kbColor(kg) : '#9aa1a8';
+    return '<span class="kb ' + (cls || '') + (LIGHT[base] ? ' light' : '') + '" role="img" aria-label="' + (title || (kg ? kg + 'kg kettlebell' : 'kettlebell')) + '">' +
+      '<svg viewBox="0 0 400 521" aria-hidden="true"><defs><clipPath id="' + id + '"><rect y="166" width="400" height="360"/></clipPath>' +
+      (step ? '<clipPath id="' + id + 's"><rect y="126" width="400" height="42"/></clipPath>' : '') +
+      (shine ? '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="' + shine[0] + '"/><stop offset="1" stop-color="' + shine[1] + '"/></linearGradient>' : '') + '</defs>' +
+      '<path fill="' + (step ? '#85827e' : '#4b4f55') + '" fill-rule="evenodd" d="' + KB_PATH + '"/>' +
+      '<path fill="' + col + '" fill-rule="evenodd" clip-path="url(#' + id + ')" d="' + KB_PATH + '"/>' +
+      (step ? '<path fill="#0d0e10" fill-rule="evenodd" clip-path="url(#' + id + 's)" d="' + KB_PATH + '"/>' : '') +
+      // white and silver need an edge to show up on a white page
+      (base === 40 || base === 44 ? '<path class="kb-edge" fill="none" stroke="#7d848c" stroke-width="22" clip-path="url(#' + id + ')" d="' + KB_PATH + '"/>' : '') + '</svg>' +
       (kg ? '<b>' + kg + '</b>' : '') + '</span>';
   };
 

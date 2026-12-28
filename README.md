@@ -126,4 +126,6 @@ python3 -m http.server 8000                                           # then ope
 ## Kettlebell graphics
 Every kettlebell on the site uses the outline traced from a Wolverson GS (competition) kettlebell, in
 `assets/img/gs-kettlebell.svg` and `KB_PATH` in `assets/js/common.js`. Don't swap it for a fitness or hard-style bell.
-Weight colours follow the competition colour code (8 pink, 12 blue, 16 yellow, 20 purple, 24 green, 28 orange, 32 red).
+Weight colours follow the competition colour code (8 pink, 12 blue, 16 yellow, 20 purple, 24 green, 28 orange, 32 red,
+36 grey, 40 white, 44 silver, 48 gold). The 2kg steps (14, 18, 22...) take the colour of the next 4kg bell up, with black
+stripes on the handle: 14 is yellow like the 16, 22 is green like the 24.

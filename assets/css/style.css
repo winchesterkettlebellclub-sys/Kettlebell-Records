@@ -1,7 +1,8 @@
 /* Kettlebell Sport Records — site styles
    Scoreboard look: condensed display type for names and numbers, chalk and iron neutrals,
    and the competition kettlebell colour code (8 pink, 12 blue, 16 yellow, 20 purple, 24 green,
-   28 orange, 32 red) used wherever a kettlebell weight appears. */
+   28 orange, 32 red, 36 grey, 40 white, 44 silver, 48 gold; 2kg steps take the next colour up
+   with black handle stripes) used wherever a kettlebell weight appears. */
 
 @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
@@ -448,7 +449,7 @@ body.theme-eka { --iron: #0c3b5e; --iron-2: #082a44; }
 @media (min-width: 900px) { .rk-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: .8rem; align-items: center; } .rk-bars { gap: .3rem; } .rk-axis { margin-left: calc(46.5% + .8rem); } }
 .rk-barlab { font-size: .85rem; }
 .rk-bartrack { position: relative; height: 1.35rem; background: var(--chalk); border-radius: 4px; }
-.rk-barfill { height: 100%; border-radius: 4px; opacity: .9; }
+.rk-barfill { height: 100%; border-radius: 4px; opacity: .9; box-shadow: inset 0 0 0 1px rgba(23, 25, 28, .25); }
 .rk-bartrack b { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); font: 800 .95rem/1 var(--display); }
 .rk-bartrack i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .55; }
 .rk-axis { position: relative; height: 1rem; font-size: .75rem; color: var(--muted); }
