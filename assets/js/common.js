@@ -391,7 +391,7 @@
     var f = document.getElementById('site-footer');
     if (!f) return;
     f.className = 'site-footer';
-    f.innerHTML = '<div class="wrap"><div><h3>Kettlebell Sport Records</h3><p>An independent, volunteer-run home for kettlebell sport results from every federation and every country: competition and test sets, from the 10-minute classics to marathons.</p>' +
+    f.innerHTML = '<div class="wrap"><div><h3>Kettlebell Sport Records</h3><p>An independent, volunteer-run home for kettlebell sport results from federations and countries around the world: competition and test sets, from the 10-minute classics to marathons.</p>' +
       '<p class="small">Results are submitted by lifters and coaches and checked by volunteers. Spotted a mistake? Use “Report a correction” on any result.</p></div>' +
       '<div><h3>Explore</h3><ul><li><a href="records.html">Find results</a></li><li><a href="records.html?nat=UK%20-%20England">England results</a></li><li><a href="rankings.html">Ranks</a></li><li><a href="calendar.html">Competition calendar</a></li><li><a href="lifts.html">Lift finder</a></li><li><a href="athletes.html">Hall of Fame</a></li><li><a href="submit.html">Submit a result</a></li></ul></div>' +
       '<div><h3>Follow</h3><ul><li><a href="' + CFG.facebook + '" rel="noopener">Facebook group</a></li><li><a href="' + CFG.instagram + '" rel="noopener">Instagram</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul></div></div>';

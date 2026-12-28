@@ -158,7 +158,7 @@
     var fedCount = {}; keys.forEach(function (k) { groups[k].forEach(function (t) { fedCount[t.fed] = 1; }); });
     sum.innerHTML = cards.length ? '<p><strong>' + cards.length + ' lift' + (cards.length === 1 ? '' : 's') + '</strong> you can enter, ' + total + ' ways across ' + Object.keys(fedCount).length + ' federation' + (Object.keys(fedCount).length === 1 ? '' : 's') + '.' +
       ' ' + (cards.length > 1 ? 'Choose one to see its rank targets, best results and next events.' : '') +
-      (age < 16 ? ' Young lifters: only IUKL publishes youth rank tables; every federation has junior categories, usually with lighter bells, so check the event’s rules.' : '') + '</p>' :
+      (age < 16 ? ' Young lifters: the youth rank tables here are IUKL’s only. Other federations may have junior categories, often with lighter bells, so check the event’s rules.' : '') + '</p>' :
       '<p class="muted">Nothing matches. Try a heavier bell, or set the federations and set lengths back to All.</p>';
     out.innerHTML = cards.map(function (c) {
       return '<details class="card lf-lift" data-key="' + esc(c.key) + '"' + (OPEN[c.key] || cards.length === 1 ? ' open' : '') + '>' + c.html;
